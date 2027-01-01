@@ -1,0 +1,125 @@
+# Everything about Build 2 that someone might want to change. No code edits needed.
+source:                                   # read only, both belong to Build 1
+  csv: output/Nuremberg-leads-2026-12-29-final-check.csv
+  run: data/runs-backup-20261229-124618-top10.json
+made_by_in_sheet: false   # true adds the column "made_by" to the Outreach tab; the submission files always have it
+approved_only: false                      # true: take only companies Raman approved (ready_for_outreach = yes) from this file, never filled up with others. Then: python -m outreach.snapshot --refresh
+approved: {csv: output/approved-for-outreach.csv, run: data/runs/20261229-124618-all.json}
+top: 10
+drop: [klingele.com, rh-umwelt.de, nuermont.de]   # decided by Claude, not Raman, 29 Dec 2026: Klingele probably has a canteen, the other two have no confirmed or safely estimated size. SanData replaces Klingele, whose careers page mentions a canteen; Build 1 keeps Klingele in its own top 10. To undo: change this list, then python -m outreach.snapshot --refresh. Their drafts are kept.
+max_fact_age_days: 540                    # older dated facts are not used in a message
+
+spend: {limit_usd: 5.0}                   # Build 2 only, counted in data/outreach/spend.json
+models:                                   # US dollars per million tokens, developers.openai.com/api/docs/pricing, 29 Dec 2026
+  writer: {name: gpt-6.2-sol, in: 2.0, out: 10.0, effort: low}
+  checker: {name: gpt-6-luna, in: 0.10, out: 0.50, effort: low}
+  judge: {name: gpt-6-luna, in: 0.10, out: 0.50, effort: medium}     # reads each version as the contact would
+
+language: German                          # the message language; an English version is always written beside it
+sender: "[Name]\nBella&Bona"
+greeting: {de: "Guten Tag {name},", en: "Hello {name},"}
+closing: {de: "Viele Grüße", en: "Kind regards"}
+
+sequence:
+  - {step: 1, day: 1, channel: email, max_chars: 900, product: true, fact: required,
+     goal: "First email. Open with one company fact and why it made us think about lunch. Ask how lunch works on site today. Say in one or two sentences what Bella&Bona does. Offer a free tasting."}
+  - {step: 2, day: 4, channel: LinkedIn, max_chars: 300, product: false, fact: required,
+     goal: "Short LinkedIn connection note. One company fact and a plain reason to connect: we are preparing the Nuremberg launch and want to learn how companies there handle lunch. No pitch, no product description, no offer, no tasting."}
+  - {step: 3, day: 8, channel: email, max_chars: 900, product: true, fact: required,
+     goal: "Second email. Use a different company fact from step 1 if there is one. Answer the likely worry of this person with allowed product facts only. End with one easy question."}
+  - {step: 4, day: 14, channel: email, max_chars: 550, product: true, fact: required,
+     goal: "Polite last message. Pick up one company fact in a few words, so it is clearly for them. Say this is the last message from us. Make a no easy in ONE way only: no answer is needed. Leave the free tasting open for later with a complete, natural sentence. No pressure, no guilt."}
+
+product_facts:                            # the only things we may say about Bella&Bona
+  what: {de: "Bella&Bona liefert Mittagessen für Teams ins Büro.", en: "Bella&Bona delivers lunch for teams to the office."}
+  choice: {de: "Jede Person wählt selbst aus rund 25 wechselnden Gerichten.", en: "Everyone chooses individually from about 25 rotating dishes."}
+  price: {de: "Ein Gericht kostet 7,90 bis 10,40 Euro.", en: "A meal costs EUR 7.90 to 10.40."}
+  subsidy: {de: "Ihr Unternehmen entscheidet, ob und wie viel es dazugibt.", en: "Your company decides whether and how much it contributes."}   # "Ihr", because "das Unternehmen" was once read as Bella&Bona
+  fresh: {de: "Das Essen wird frisch ins Büro geliefert.", en: "Meals are delivered fresh to the office."}
+  reusable: {de: "Die Verpackung ist wiederverwendbar.", en: "The packaging is reusable."}
+  tasting: {de: "Wir bieten ein kostenloses Probeessen an.", en: "We offer a free tasting."}
+  launch: {de: "Wir bereiten gerade den Start in Nürnberg vor.", en: "We are preparing our launch in Nuremberg."}
+allowed_numbers: ["25", "7,90", "10,40", "7.90", "10.40", "15"]    # 15 is for "15 Minuten"
+
+personas:                                 # contact type in the lead list -> worry to answer in step 3
+  Office manager: {worry: "More organising work for me.", answer: [choice, fresh, reusable], ask_who: false}
+  HR lead: {worry: "Will people really use it, and is it a benefit for everyone?", answer: [choice, subsidy], ask_who: false}
+  HR: {worry: "Will people really use it, and is it a benefit for everyone?", answer: [choice, subsidy], ask_who: false}
+  Workplace or facility: {worry: "Extra waste and work on site.", answer: [reusable, fresh], ask_who: false}
+  Management assistant: {worry: "This is not my decision and I get many such messages.", answer: [choice, subsidy], ask_who: true}
+  Recruiting: {worry: "This is not my topic.", answer: [choice, subsidy], ask_who: true}
+  Finance: {worry: "Costs we cannot predict.", answer: [price, subsidy], ask_who: false}
+  Managing director: {worry: "What does it cost, and is it worth it?", answer: [price, subsidy], ask_who: false}
+  default: {worry: "What does it cost?", answer: [price, subsidy], ask_who: true}
+
+never:                                    # regular expressions, checked on every message (not on quoted company facts where marked)
+  everywhere:
+    "says there is no canteen": '\b(ohne|keine?n?|fehlende)\s+(eigene\s+|interne\s+)?(Kantine|Betriebsrestaurant|Mensa)|\b(no|without an?|lack of an?)\s+(own\s+|in-house\s+|internal\s+)?(canteen|cafeteria)'
+    "guesses a gender": '\b(Herrn?|Frau|Sehr geehrte[rn]?)\b|\b(Mr|Mrs|Ms)\b\.?'
+    "claims we spoke before": '\b(wie besprochen|unser Gespräch|as discussed|our (last )?(call|conversation))\b'
+  our_words:
+    "says Bella&Bona pays, or leaves open who does": '(?i)(Bella&Bona|\bwir)\s+(entscheide|geben? \w* ?dazu|zahl|bezuschuss|übernehm|(will )?(decide|pay|contribut|subsidi|cover))|\bwe (will )?(decide|pay|contribut|subsidi|cover)|(das|the) (Unternehmen|company) (entscheidet|decides|chooses)|entscheidet das Unternehmen'
+    "discount": '(?i)rabatt|discount|sonderpreis|vergünstig|gutschein|voucher|special offer'
+    "tax claim": '(?i)\b(lohn|einkommen|umsatz|mehrwert)?steuer|sachbezug|\btax'
+    "customer or proof claim": '(?i)\b300\b|kunden wie|unsere kunden|our customers|vertrauen uns|trust us|bewertung|testimonial|rated|IFCO|Atolls|Semrush|München|Munich|Berlin'
+    "launch date": '(?i)\b(januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|june|july|october|december)\b|\b202\d\b|quartal|quarter|\bbald\b|in kürze|\bsoon\b|demnächst|nächste[nr]? (woche|monat)|next (week|month)'
+    "delivery promise": '(?i)garantier|guarantee|pünktlich|on time|punctual|\btäglich|every day|\bdaily|jeden tag|zuverlässig|reliabl'
+    "food claim we cannot back": '(?i)regional|\bbio\b|organic|vegan|vegetar|gesund|healthy|nachhaltig|sustainab|saisonal|seasonal|lecker|delicious|hochwertig|high-quality'
+    "effect claim we cannot back": '(?i)produktiv|productiv|bindung|retention|spart|saves|senkt|reduces|steiger|entlast|ohne (zusätzlichen )?aufwand|no extra (work|effort)|stärkt|strengthen'
+
+call:                                     # the simulated voice call
+  models:
+    practice: {name: gpt-realtime-2.1-mini, audio_in: 10, audio_cached: 0.30, audio_out: 20, text_in: 0.60, text_cached: 0.06, text_out: 2.40}
+    final: {name: gpt-realtime-2.1, audio_in: 32, audio_cached: 0.40, audio_out: 64, text_in: 4, text_cached: 0.40, text_out: 24}
+  voice: marin
+  script: natural                                 # outreach/scripts/natural.md or first.md (the one Raman heard on 29 Dec, 17:48). Then restart the call service
+  notes_during_call: {natural: false, first: true}   # false: notes are taken from the transcript after the call, which saves waiting time
+  say_ihr_to_the_team: false                      # true: "ihr" for the whole team, "Sie" for the person
+  address: {false: "Sprich die Person immer mit Sie an.", true: "Sprich die Person mit Sie an. Wenn du das ganze Team meinst, darfst du ihr sagen."}
+  rules:                                          # how the natural script reacts, books and ends
+    - "Reagier mit höchstens zwei oder drei Wörtern, zum Beispiel \"Kann ich verstehen.\", oder stell gleich die nächste Frage. Wiederhole nie, was die Person gesagt hat. Ausnahmen: Tag und Uhrzeit beim Probeessen und der vereinbarte Zeitpunkt für einen Rückruf."
+    - "Nach einer Buchung sagst du nur kurz, dass der Termin steht, und fragst, ob noch etwas offen ist. Kein Hinweis auf Dinge, die du nicht weißt."
+    - "Unterstell nichts, was die Person nicht gesagt hat, zum Beispiel keinen Wechsel des Anbieters, keine Unzufriedenheit und keinen Grund."
+    - "Klingt eine Antwort abgebrochen oder unverständlich, rate nicht. Frag einmal kurz nach, zum Beispiel: \"Entschuldigung, den letzten Teil habe ich nicht ganz verstanden. Wie läuft das mittags bei Ihnen?\""
+    - "Dass sich jemand aus dem Team meldet, sagst du nur, wenn die Person etwas fragt, das du nicht beantworten kannst."
+    - "Verabschiede dich genau einmal, ganz am Ende nach finish_call. Vorher kein \"Einen schönen Tag\" und kein \"Auf Wiederhören\"."
+  turn_detection: {type: server_vad, threshold: 0.5, prefix_padding_ms: 300, silence_duration_ms: 1300}   # answers after 1.3 seconds of silence (0.8 until 1 Jan 2027, which cut Raman's answers into pieces). Lower is faster but cuts in on thinking pauses. Before 29 Dec: {type: semantic_vad}, which waited up to about 4 seconds
+  reasoning: low                                  # minimal is faster but follows the rules less well
+  scenarios:                                      # the choice on the call page, the first one is preselected. Only these texts differ, everything else is shared
+    callback:
+      label: "Requested call back"
+      role: "You asked Bella&Bona to call you back about lunch at your office."
+      note: ""
+      opening: "Hallo {contact}, hier ist die KI-Assistentin von Bella&Bona. Sie hatten um einen Rückruf gebeten. Passt es gerade kurz?"
+      situation: "Die Person hatte um einen Rückruf gebeten, es geht ums Mittagessen im Büro."
+      start: 'Du hast dich schon vorgestellt. Nach dem Ja etwa so: "Schön. Wir bringen Teams das Mittagessen ins Büro, und jeder sucht sich selbst etwas aus. Wie machen Sie das mittags eigentlich so?"'
+    surprise:
+      label: "Surprise call"
+      role: "You did not ask for this call and don't know Bella&Bona. The AI calls out of the blue."
+      note: "Simulation only: a real AI sales call needs prior consent."
+      opening: "Hallo {contact}, hier ist die KI-Assistentin von Bella&Bona. Ich weiß, ich rufe einfach so an. Haben Sie kurz eine Minute?"
+      situation: |-
+        Die Person hat nicht um diesen Anruf gebeten und kennt Bella&Bona vermutlich nicht. Behaupte nie etwas anderes und tu nie so, als wäre etwas vereinbart gewesen.
+        Hat die Person gleich am Anfang keine Zeit oder will sie das Gespräch nicht, nimm das sofort an: keine Nachfrage, kein Nutzen, kein neuer Termin, sondern gleich finish_call. Bei einem Nein mit not_interested, bei "keine Zeit" mit done, mit call_back nur, wenn sie selbst einen späteren Anruf möchte.
+        Fragt sie, woher du den Kontakt hast oder warum gerade sie, sag ehrlich: Das hier ist eine Simulation mit einer erfundenen Firma, es gibt keine echten Kontaktdaten.
+      start: 'Du hast dich schon vorgestellt. Nach dem Ja sag in einem Satz, warum du anrufst, dann frag. Etwa so: "Danke. Wir bringen Teams das Mittagessen ins Büro und bereiten gerade den Start in Nürnberg vor. Wie machen Sie das mittags eigentlich so?"'
+    first:                                        # only with script: first
+      label: "First script, no reason given"
+      role: "The AI calls you without a stated reason. This is the first script, kept for comparison."
+      note: "Simulation only: a real AI sales call needs prior consent."
+      opening: "Guten Tag, {contact}. Ich bin eine KI-Assistentin von Bella&Bona, wir bringen Mittagessen ins Büro. Passt es gerade für ein paar kurze Fragen?"
+  transcriber: {name: gpt-transcribe, usd_per_minute: 0.0045}
+  max_minutes: 6
+  reserve_usd: {practice: 0.30, final: 0.65}      # set aside before a call starts; the call is cut off if it reaches this
+  cut_off_usd: {practice: 0.20, final: 0.45}      # hang up here; the gap to the reserve covers the most expensive single answer that may still be on its way
+  lost_after_seconds: 25                          # no sign of life from the page: hang up and mark incomplete
+  slots: {weekdays: [0, 1, 2, 3, 4], from: "11:00", to: "14:00", min_days_ahead: 2, max_days_ahead: 60, minutes: 30}
+  min_onsite: 50
+  test_companies:                                 # all invented; .example can never be a real website
+    - {name: "Beispiel Nordlicht GmbH (TEST)", domain: nordlicht-test.example, contact: "Kim Beispiel", town: Nürnberg}
+    - {name: "Muster Südwind AG (TEST)", domain: suedwind-test.example, contact: "Toni Muster", town: Fürth}
+    - {name: "Probe Ostwerk GmbH (TEST)", domain: ostwerk-test.example, contact: "Sascha Probe", town: Erlangen}
+    - {name: "Modell Westtor KG (TEST)", domain: westtor-test.example, contact: "Luca Modell", town: Schwabach}
+  objections:
+    canteen: {de: "Das ist gut. Manche Teams nutzen so etwas als Ergänzung. Wie zufrieden sind Ihre Leute mit der Kantine, und gibt es Tage oder Gruppen, für die sie nicht passt?", en: "Good to hear. It can be an addition. How happy are people with it, and are there days or groups it doesn't suit?"}
+    too_expensive: {de: "Verstehe. Ein Gericht kostet 7,90 bis 10,40 Euro, und Sie entscheiden, ob und wie viel das Unternehmen dazugibt. Auch null ist möglich. Ein Probeessen ist kostenlos.", en: "Understood. A meal costs EUR 7.90 to 10.40 and you decide whether and how much the company adds. Zero is possible. A tasting is free."}

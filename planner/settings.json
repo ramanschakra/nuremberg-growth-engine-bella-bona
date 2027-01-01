@@ -1,0 +1,49 @@
+{
+  "_": "Everything about Build 4 that someone might want to change. No code edits needed. 'page' is public, 'rules' stays on the server.",
+  "page": {
+    "city": "nuernberg",
+    "cities": {
+      "nuernberg": {"de": "Nürnberg", "en": "Nuremberg"},
+      "erlangen": {"de": "Erlangen", "en": "Erlangen"},
+      "fuerth": {"de": "Fürth", "en": "Fürth"}
+    },
+    "contact": {"name": "Raman", "email": "you@example.com"},
+    "example": {"people": [35, 60, 55, 60, 15], "headcount": 80},
+    "price": {"min": 7.9, "max": 10.4},
+    "subsidy": {"start": 3, "max": 7.5, "step": 0.5},
+    "share": {"start": 40, "min": 20, "max": 80, "step": 5, "margin": 10},
+    "weeks": 2,
+    "max_people": 5000,
+    "roles": {
+      "office": {"de": "Office Management", "en": "Office management"},
+      "hr": {"de": "HR / People & Culture", "en": "HR / People & Culture"},
+      "workplace": {"de": "Workplace / Facility Management", "en": "Workplace / facility management"},
+      "finance": {"de": "Finanzen", "en": "Finance"},
+      "management": {"de": "Geschäftsführung", "en": "Executive management"},
+      "procurement": {"de": "Einkauf", "en": "Procurement"},
+      "other": {"de": "Andere Rolle", "en": "Another role"}
+    },
+    "convince": {
+      "management": {"de": "Geschäftsführung", "en": "Management"},
+      "finance": {"de": "Finanzen", "en": "Finance"},
+      "hr": {"de": "HR", "en": "HR"}
+    },
+    "lunch_now": {
+      "none": {"de": "Jede Person kümmert sich selbst darum", "en": "Everyone sorts out their own"},
+      "canteen": {"de": "Wir haben eine Kantine", "en": "We have a canteen"},
+      "delivery": {"de": "Wir lassen schon liefern", "en": "We already get deliveries"},
+      "allowance": {"de": "Es gibt Essensgutscheine oder einen Zuschuss", "en": "We have meal vouchers or an allowance"},
+      "unknown": {"de": "Weiß ich nicht genau", "en": "I'm not sure"}
+    }
+  },
+  "rules": {
+    "min_on_site": 50,
+    "deciding_roles": ["office", "hr", "workplace", "finance", "management", "procurement"],
+    "test_email_domains": ["example", "test", "invalid", "example.com", "example.org", "example.net"],
+    "max_new_per_hour": 40,
+    "max_per_visitor_in_10_minutes": 10,
+    "company_tab": "Companies",
+    "inbound_tab": "Inbound",
+    "task_tab": "Follow-ups"
+  }
+}

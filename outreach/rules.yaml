@@ -1,0 +1,45 @@
+# What a good message is. Every line here is general; nothing is written for one company. Changing a rule needs no code.
+input:                                    # the lead engine's own files, read only
+  csv: output/Nuremberg-leads-draft.csv
+  run: data/runs/20261229-124618-all.json
+run_limit_usd: 0.28                       # one run, inside the Build 2 limit
+keep_for_calls_usd: 1.80                  # never touched by a run, so calls stay possible
+variants: 2
+tries: 2
+sure_km: 20                               # OUR assumption. Further away than this, the first email says delivery has to be checked first
+fact_order: [kitchen, food, hybrid, field_or_shifts, workplace, team_life, benefit, culture, history, address]   # best first
+good_kinds: [kitchen, food, hybrid, field_or_shifts, team_life]   # if the company has one of these, the first email must use it and not just the address
+weights: {logic: 3, natural: 3, specific: 2, purpose: 2}      # the score of a version: judge's marks (1 to 5) times these
+fact_bonus: 3                             # per place further up in fact_order
+minimum: {logic: 4, natural: 3, specific: 2, purpose: 4}   # below this a version is rejected and written again
+jobs:                                     # each message has ONE job
+  1: {fact: true, max: 620, job: "First email. Open with how a working day there really is, taken from the best fact (for example who is out, who works from home, that they already share a kitchen), and let your question about lunch grow out of it. Only without such a fact, ask openly about lunch at this address. Say in one or two sentences what Bella&Bona does. Offer a free tasting. At most two questions."}
+  2: {fact: true, max: 290, job: "LinkedIn connection note of two or three sentences. Another fact than in 1, a plain reason to connect: we are preparing the Nuremberg launch and want to learn how teams here spend their lunch break. Say nothing about what we sell. Name Bella&Bona."}
+  3: {fact: false, max: 620, job: "Second email. Answer this reader's likely worry, with the product facts named below. Name Bella&Bona and the word Mittagessen. Tie it to their place, or to a fact not used in 1 and 2 if one fits by itself. End with one question that is easy to answer."}
+  4: {fact: false, max: 420, job: "Last email. Say it is the last one. Make a no easy in one way. Leave the free tasting open, tied to an ordinary working day at their place. Do not recap the earlier messages."}
+style: |-
+  Write like a friendly, busy colleague: short main sentences, everyday German, formal Sie. Every sentence must be one a German native speaker would really say out loud.
+  Logic first: each sentence must follow from the one before. If a fact does not lead to lunch by itself, do not force it. An honest open question about lunch at their place is better than a clever link.
+  Do not tell the reader what their own company is, has won or how big it is. Mention a fact in half a sentence, as something you take for granted, and move on.
+  Never say where you read something ("Ihre Stellenanzeige", "auf Ihrer Website", "ich habe gesehen").
+  No praise, no jokes about their benefits, no puns, no rhetorical questions, no buzzwords, no exclamation marks, no dashes, no colon at the end of a sentence.
+  Never claim or hint that they have or lack a canteen, that people are unhappy, hungry or that something is missing.
+  Fruit, drinks or coffee do not need a "but what about lunch" turn. Say what it tells you about the break, or ask openly.
+  A tasting is for an ordinary lunch at the office, never for a party, an event or a celebration.
+  The supplier brings the tasting: "wir bringen Ihnen ein kostenloses Probeessen vorbei", never that the reader makes or runs one.
+  One topic per message: lunch on a working day.
+examples:                                 # invented companies, other cities. The checks refuse text that comes too close to these
+  - {step: 1, about: "office with a shared kitchen", text: "In Ihrer Küche ist mittags vermutlich gut was los. Kochen die Leute dort selbst, oder holt man sich eher etwas beim Bäcker? Wir bringen Teams das Mittagessen an den Arbeitsplatz, und jede Person bestellt, worauf sie Lust hat. Mögen Sie das einmal mit ein paar Kollegen testen? Die erste Runde kostet nichts."}
+  - {step: 1, about: "fitters who are often out", text: "Viele Ihrer Monteure starten morgens direkt zum Kunden, nehme ich an. Mich interessiert der Rest: Wer sitzt um zwölf in der Werkstatt am Hafen, und was gibt es dann zu essen?"}
+  - {step: 2, about: "flexible hours at a publishing house", text: "Bei flexiblen Zeiten sitzen vermutlich selten alle gleichzeitig am Tisch. Wie Verlage das mittags lösen, würde ich gern besser verstehen, denn wir starten bald in Ihrer Stadt."}
+  - {step: 3, about: "finance manager, worry: cost", text: "Was Sie das kosten würde, hängt von einer einzigen Entscheidung ab: wie viel die Firma je Essen übernimmt. Den Rest zahlt, wer bestellt. Haben Sie für so etwas überhaupt ein Budget?"}
+  - {step: 4, about: "last message", text: "Ich lasse Sie ab jetzt in Ruhe. Sollte an einem gewöhnlichen Dienstag mal die Frage aufkommen, was es zu essen gibt, dürfen Sie sich gern an uns erinnern."}
+refuse:                                   # word rules learned from drafts that had to be rewritten by hand
+  "names the source": '(?i)stellenanzeige|stellenangebot|stellenausschreibung|\bwebsite|\bwebseite|homepage|karriereseite|ich habe (gesehen|gelesen)|mir ist aufgefallen|habe ich gelesen|laut ihrer'
+  "flattery": '(?i)beeindruck|bemerkenswert|großartig|\btoll\b|vorbildlich|gratul|glückwunsch|weiter weg|spannend|sympathisch|klingt (gut|schön|nach)'
+  "tasting for an event": '(?i)probeessen[^.?]{0,40}\b(für|bei|zu|auf|zum|beim)\b[^.?]{0,25}(event|feier|fest\b|sommerfest|afterwork)|(event|feier|fest|afterwork)[^.?]{0,60}probeessen'
+  "recites the size": '(?i)\d+\s*(mitarbeit|leute|menschen|kolleg|beschäftigt|personen)|(rund|über|etwa|ca\.)\s*\d+\s*(mitarbeit|menschen|kolleg)'
+  "hints that something is missing": '(?i)\b(nur|bloß|lediglich) (obst|kaffee|wasser)|hunger|fehlt (noch|nur|eigentlich)|noch kein|satt\b|davon wird'
+  "dash as punctuation": '\s[–—-]\s'
+  "stiff phrase": '(?i)in diesem zusammenhang|diesbezüglich|hiermit|nicht zögern|abgerundet|rundet|mehrwert|zeitgemäß|unkompliziert|maßgeschneidert|Gestaltung der Mittagspause|im Arbeitsalltag'
+pitch_in_note: '(?i)gericht|liefer|bringen .{0,20}essen|wählt|probeessen|preis|euro|€|angebot|zuschuss|kostenlos'

@@ -1,0 +1,206 @@
+{
+ "id": "leadEngineGoAhead1",
+ "name": "Build 1: Check the companies you approve",
+ "nodes": [
+  {
+   "id": "every-minute",
+   "name": "Every minute",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    200
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 1
+      }
+     ]
+    }
+   },
+   "notes": "Looks for a new yes or no",
+   "notesInFlow": true
+  },
+  {
+   "id": "start-by-hand",
+   "name": "Start by hand",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    400
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "read-the-go_ahead-column",
+   "name": "Read the go_ahead column",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    240,
+    300
+   ],
+   "parameters": {
+    "operation": "read",
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRangeA1",
+       "range": "A:L"
+      }
+     }
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Companies"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "Only you fill it in: yes, no or yes anyway",
+   "notesInFlow": true,
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "closer-check",
+   "name": "Closer check",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    480,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/go_ahead",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({rows: $('Read the go_ahead column').all().map(i => i.json)}) }}",
+    "options": {
+     "timeout": 900000
+    }
+   },
+   "notes": "Size, canteen, distance. Only new answers",
+   "notesInFlow": true,
+   "executeOnce": true
+  },
+  {
+   "id": "write-the-result",
+   "name": "Write the result",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    720,
+    300
+   ],
+   "parameters": {
+    "operation": "update",
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [
+      "company"
+     ],
+     "schema": []
+    },
+    "options": {
+     "cellFormat": "RAW"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Companies"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "Next to the company. Passed ones go to the outreach",
+   "notesInFlow": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  }
+ ],
+ "connections": {
+  "Every minute": {
+   "main": [
+    [
+     {
+      "node": "Read the go_ahead column",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Start by hand": {
+   "main": [
+    [
+     {
+      "node": "Read the go_ahead column",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read the go_ahead column": {
+   "main": [
+    [
+     {
+      "node": "Closer check",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Closer check": {
+   "main": [
+    [
+     {
+      "node": "Write the result",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "none",
+  "saveManualExecutions": true
+ },
+ "active": false,
+ "pinData": {}
+}

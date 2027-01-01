@@ -1,0 +1,180 @@
+# What each layout can do. pages: what is drawn per format. data: plain settings for the drawing. slots: the texts it needs, with the
+# fixed: words that are always the same in this form ({hook} is the headline). longest length that fits: the AI writes those that the brief does not give. pictures: which pictures it uses (for the cost per ad).
+letter:
+  about: An object hands in its notice. A formal letter, treated completely seriously.
+  pictures: [microwave_closed, kitchen_things]
+  notice: {pages: [a4, image], data: {log: [l1, l2, l3, l4]}}      # the pictures show a microwave, so only the microwave can use this layout for now
+  video: {pages: [video]}
+  audio: {pages: [audio]}
+
+chat:
+  about: An office group chat about lunch that gets out of hand. Short messages, everyday tone, a dry last line.
+  hook: "The first message somebody types into the chat, a question or a short remark the others can answer."
+  chat:
+    pages: [s1, s2, s3]
+    fixed: &chatnames {m1: ["{hook}", "{hook}"], invented: [Erfundener Chat, Invented chat], office: [Office, Office], k1: [Kollege 1, Colleague 1], k2: [Kollegin 2, Colleague 2], k3: [Kollege 3, Colleague 3], k4: [Kollegin 4, Colleague 4]}
+    slots:
+      group: {max: 28, about: "Name of the chat group, for example Gruppe: Mittagessen."}
+      m2: {max: 32, about: "Kollege 1 answers the hook, which is the opening message from Office. Very short."}
+      m3: {max: 34, about: "Kollegin 2 answers and complicates things without meaning to."}
+      m4: {max: 32, about: "Kollege 3 has understood nothing so far."}
+      m5: {max: 36, about: "Kollege 1 asks a needlessly exact question."}
+      m6: {max: 40, about: "Kollegin 2 takes a shortcut that does not work."}
+      m7: {max: 32, about: "Kollege 3 shows why it does not work."}
+      m8: {max: 28, about: "Office tries to end it. Polite, tired."}
+      m9: {max: 44, about: "Kollegin 4 arrives far too late and asks from the start."}
+      m10: {max: 32, about: "Kollege 1 goes back to the needlessly exact question."}
+      m11: {max: 14, about: "Kollegin 4: one or two words that help nobody."}
+      sys1: {max: 38, about: "A dry system message that ends the chat."}
+    data: &chat {who: {m1: office, m2: k1, m3: k2, m4: k3, m5: k1, m6: k2, m7: k3, m8: office, m9: k4, m10: k1, m11: k4, v1: office, v2: k1, v3: k2, v4: k3, v5: k4, v6: office}, frames: [[m1, m2, m3, m4], [m5, m6, m7, m8, m9], [m10, m11, sys1]], replies: [m2, m3, sys1]}
+  image:
+    pages: [image]
+    data: *chat
+    fixed: *chatnames
+    slots:
+      group: {max: 28, about: "Name of the chat group, for example Gruppe: Mittagessen."}
+      m2: {max: 32, about: "First answer to the hook, which is the opening message. Very short."}
+      m3: {max: 34, about: "Second answer. Complicates things without meaning to."}
+      sys1: {max: 38, about: "A dry system message that ends the chat, such as somebody leaving the group."}
+  audio: {pages: [audio], data: *chat}
+
+jobad:
+  about: A job advert, completely serious in form, for something that is not a person.
+  hook: "The job title being advertised, for example \"Wir suchen: Mittagessen (m/w/d)\". Something is wanted or has to be replaced, and it is not a person."
+  notice:
+    pages: [a4, hung]
+    data: &job {groups: [[g1, [a1, a2, a3]], [g2, [b1, b2, b3]], [g3, [c1, c2, c3]]], points: [p1, p2, p3]}
+    fixed: &jobheads {g1: [Aufgaben, Responsibilities], g2: [Profil, Profile], g3: [Wir bieten, We offer], strip: ["12:30", "12:30"], tab: [Gratis Test-Lunch, Free test lunch]}
+    slots:
+      <<: &advert
+        kicker: {label: true, max: 26, about: "The kind of advert, for example Stellenausschreibung."}
+        where: {max: 34, about: "Place of work, as in an advert, for example Einsatzort: and a dry place in the office."}
+        intro: {max: 88, about: "One sentence, as in a real advert: what is wanted, from when, on what terms."}
+        a1: {max: 66, about: "First duty, a dry short sentence."}
+        a2: {max: 66, about: "Second duty."}
+        a3: {max: 66, about: "Third duty, the driest."}
+        b1: {max: 66, about: "First quality the applicant needs."}
+        b2: {max: 40, about: "Second quality, very short."}
+        b3: {max: 66, about: "Third quality."}
+        c1: {max: 52, about: "First thing the office offers the applicant. It is about the office, never about Bella&Bona."}
+        c2: {max: 52, about: "Second thing the office offers."}
+        c3: {max: 52, about: "Third thing the office offers, a little sad."}
+        answer: {max: 30, about: "The dry reply to the advert, one short sentence. No claim."}
+      short: {max: 60, about: "The advert in one or two short sentences for the small version."}
+  image:
+    pages: [image]
+    data: *job
+    slots:
+      kicker: {label: true, max: 26, about: "The kind of advert, for example Stellenausschreibung."}
+      p1: {max: 38, about: "First requirement, as in a job advert, no full stop."}
+      p2: {max: 38, about: "Second requirement, no full stop."}
+      p3: {max: 38, about: "Third requirement, the driest one, no full stop."}
+  document: {pages: [d1, d2, d3, d4, d5], data: *job, fixed: *jobheads, slots: *advert}
+
+sheet:
+  about: A spreadsheet with exactly one cell that the reader fills in.
+  hook: "A question or a short remark about who decides what the company adds to the price of lunch."
+  image:
+    pages: [image]
+    fixed: {row_price: [Preis pro Gericht, Price per meal], price: ["7,90 bis 10,40 €", "EUR 7.90 to 10.40"]}
+    slots:
+      row_you: {max: 20, about: "Name of the empty cell the reader fills in, for example Euer Zuschuss."}
+      row_who: {max: 20, about: "Name of a third row that carries a dry remark."}
+      who: {max: 14, about: "The value of that third row."}
+      formula: {max: 26, about: "A formula line starting with = that is no real formula."}
+  carousel: {pages: [c1, c2, c3, c4]}
+  document: {pages: [d1, d2, d3, d4, d5]}
+
+datasheet:
+  only_for: '(?i)slogan|werbedeutsch'      # crossing out empty phrases is itself the joke, so it fits no other one
+  about: A plain data sheet that crosses out its own advertising slogans and puts a bare fact below each.
+  hook: "One plain title above the sheet, for example \"Unser Angebot, ohne Werbedeutsch.\" The crossed-out slogans come separately, so none of them here."
+  image:
+    pages: [image]
+    slots: &slogans
+      s1: {max: 34, about: "Empty advertising phrase that will be crossed out. The plain fact below says that lunch is delivered to the office."}
+      s2: {max: 34, about: "Empty phrase, crossed out. The fact below: everyone chooses from about 25 dishes."}
+      s3: {max: 34, about: "Empty phrase, crossed out. The fact below: the price range."}
+  carousel:
+    pages: [c1, c2, c3, c4]
+    slots:
+      s6: {max: 26, about: "Empty advertising phrase in modern jargon, crossed out on the title page."}
+      s7: {max: 26, about: "Another one, even emptier."}
+      s2: {max: 32, about: "Empty phrase, crossed out. The fact below: everyone chooses from about 25 dishes."}
+      s3: {max: 32, about: "Empty phrase, crossed out. The fact below: the price range."}
+      s5: {max: 28, about: "Empty phrase that calls people to act, crossed out. The fact below: a free test lunch."}
+  document:
+    pages: [d1, d2, d3, d4, d5]
+    fixed: {t1: [Was es ist, What it is], t2: [Was es kostet, What it costs], t3: [Wie es kommt, How it arrives], t4: [Was als Nächstes geht, "What's next"], soon: ["Fragt uns, ob es in {city} schon losgeht.", "Ask us whether we have started in {city_en}."]}
+    slots:
+      sub: {max: 80, about: "One or two dry sentences below the title that explain the crossed-out lines."}
+      s6: {max: 28, about: "Empty advertising phrase in modern jargon, crossed out on the title page."}
+      s7: {max: 28, about: "Another one."}
+      s8: {max: 28, about: "A third one, the emptiest."}
+      s1: {max: 36, about: "Crossed out. The fact below: lunch is delivered to the office."}
+      s2: {max: 36, about: "Crossed out. The fact below: everyone chooses from about 25 dishes."}
+      s3: {max: 36, about: "Crossed out. The fact below: the price range."}
+      s4: {max: 36, about: "Crossed out. The fact below: the company decides what it adds."}
+      s9: {max: 36, about: "Crossed out. The fact below: the food is delivered to the office."}
+      s10: {max: 36, about: "Crossed out. The fact below: the packaging is reusable."}
+      s5: {max: 28, about: "Crossed out. The fact below: a free test lunch."}
+
+words:
+  about: A tiny story in very big type. The headline, then three short lines that build on it one after the other, then a dry last line. There is no picture, so every line must be understood by itself, and the last line must be the funniest.
+  hook: "The situation in one short sentence or question that somebody in the office would really say. At most 48 characters."
+  image:
+    pages: [image]
+    slots:
+      punch: {max: 60, about: "One dry line below the headline. Headline and line are the whole ad, so this line must carry the joke."}
+  carousel:
+    pages: [c1, c2, c3, c4]
+    slots: &story
+      l1: {max: 30, about: "First line after the headline. One concrete thing that happens. A short whole sentence."}
+      l2: {max: 30, about: "Second line. The same thing gets a little worse."}
+      l3: {max: 30, about: "Third line. The low point, still completely matter-of-fact."}
+      turn: {max: 34, about: "The dry last line that ends the story with a surprise. Must make sense on its own next to the headline. Says nothing about a company or a solution."}
+  notice:
+    pages: [a4, hung]
+    slots:
+      <<: *story
+      kicker: {label: true, max: 26, about: "What kind of notice it is and where it hangs, for example Aushang, Kühlschranktür."}
+      intro: {max: 130, about: "One or two serious sentences, as in a real office notice, that lead to the three lines."}
+      signed: {max: 30, about: "Who signs: an object from the story, never a person, for example Euer Kühlschrank."}
+  video:
+    pages: [video]
+    timing: {order: [hook, l1, l2, l3, turn], flip: turn}      # when each line comes is worked out from its length
+    slots: *story
+  document:
+    pages: [d1, d2, d3, d4, d5]
+    about: A document to swipe through. The headline opens it, then three pages with one heading and one short paragraph each, then the offer. It must be useful to the reader, such as things to settle or to count, told drily.
+    slots:
+      sub: {max: 90, about: "One or two sentences below the headline: what this document is good for."}
+      t1: {max: 26, about: "Heading of page 2."}
+      b1: {max: 130, about: "Page 2: something the reader can really do or check. No claim about effects."}
+      t2: {max: 26, about: "Heading of page 3."}
+      b2: {max: 130, about: "Page 3: the next thing to do or check."}
+      t3: {max: 26, about: "Heading of page 4."}
+      b3: {max: 130, about: "Page 4: the last thing, with the driest line of all."}
+  audio:
+    pages: [audio]
+    about: A voice message from an object in the office. It speaks about its day in very short sentences, dead serious. Heard, not read, so no digits and no words that only work in writing.
+    script: [[c0, announcer, beep], [a1, voice, 0.25], [a2, voice, 0.25], [a3, voice, 0.25], [a4, voice, 0.3], [a5, voice, ding], [fact_what, announcer, 0.15], [cta, announcer, 0.2], [c9, announcer, 0.2]]
+    fixed: {c9: [Gesprochen von einer KI., Spoken by an AI.]}
+    slots:
+      c0: {label: true, max: 44, about: "Exactly in this form: Neue Nachricht von: Drucker, zweiter Stock. Name the object that fits the headline and where it stands."}
+      a1: {max: 34, about: "The object says the headline in its own words, as I."}
+      a2: {max: 30, about: "First thing that happened."}
+      a3: {max: 30, about: "Second thing, a little worse."}
+      a4: {max: 30, about: "Third thing, the low point."}
+      a5: {max: 30, about: "Dry last sentence before it hangs up."}
+
+scene:                                    # like words, with one paper picture. The engine describes the picture itself
+  file: words
+  picture: true
+  about: One big headline and one paper picture of an object or a small arrangement of objects. The picture tells half of the joke.
+  image:
+    pages: [image]
+    slots:
+      punch: {max: 60, about: "One dry line below the headline that goes with the picture."}
+  carousel: {pages: [c1, c2, c3, c4], slots: *story}
+  video: {pages: [video], timing: {order: [hook, l1, l2, l3, turn], flip: turn}, slots: *story}

@@ -1,0 +1,44 @@
+target_companies: 50   # the search widens until this many companies are in groups A, B and C
+# Everything the founders might ask to change lives here. City is entered at run time.
+search:
+  radius_steps_km: [15, 25, 40]
+  target_companies: 60
+  minimum_companies: 50
+  max_ad_pages_per_title: 2
+  job_titles: [Office Manager, Softwareentwickler, Controller, Personalreferent, Projektleiter, Steuerfachangestellte,
+    Produktmanager, Marketing Manager, Vertriebsinnendienst, Entwicklungsingenieur, Consultant, Buchhalter,
+    Einkäufer, Systemadministrator, Mediengestalter]
+  topics: [IT Software, Versicherung, Bank Finanzdienstleister, Steuerberatung Wirtschaftsprüfung, Ingenieurbüro Beratung,
+    Medien Verlag Agentur, Medizintechnik Pharma, Elektronik Maschinenbau, Automatisierung Energietechnik, Telekommunikation Callcenter]
+exclude_name_words: [personal, zeitarbeit, recruiting, recruitment, hays, randstad, adecco, manpower, personaldienst,
+  headhunt, jobvermittlung, klinik, klinikum, krankenhaus, pflege, senioren, stadt, landkreis, landratsamt, schule,
+  universität, hochschule, bundes, landesamt, staatstheater, polizei, caritas, diakonie, hotel, restaurant, gastronomie, bäckerei, supermarkt]
+fit:
+  min_onsite: 50
+  likely_total: 100   # head office here with at least this many staff in total, but local size not published: shown separately, never as a confirmed fit
+  industries: [tech, professional_services, finance, media, pharma, industrial]
+  branch_min_jobs: 3  # group C: branch of a company with likely_total staff and at least this many open local jobs
+signals:
+  office_new_or_larger: 30
+  office_move: 20
+  hiring_growth: 20
+  office_days: 20
+  new_benefits: 15
+  workplace_role: 15
+  company_news: 10          # takeover, merger, funding or large investment; weaker than a move because it may not change the local office
+  food_perks: 10            # supporting: already pays for fruit, drinks or meals
+  team_events: 5            # supporting: regular staff events
+  states_growth: 5          # supporting: says on its own pages that it is growing
+hiring_rule: {share_of_onsite: 0.05, minimum: 3, partial: 0.5}   # full points at 5% of staff; half from 3 different open local jobs
+freshness_days: {full: 92, half: 183}
+workplace_role_words: [office manag, office assist, büroleit, bürokauf, teamassisten, empfang, personalreferent, personalsachbearbeit, personalleit, personalmanag, hr, people manag, people partner, people & culture, head of people, recruiter, talent acquisition, facility manag, feelgood, assistenz der, assistenz des]
+min_signals: 2                         # fewer different signals than this: kept on a waiting list, not counted as a lead
+supporting_signals: [food_perks, team_events, states_growth]
+news_for_top: 60          # every listed company; Exa's free credits cover this many times a month
+persona_order: [Office manager, HR lead, HR, Workplace or facility, Management assistant, Recruiting, Finance, Managing director, Other senior]   # who to contact first; people close to staff before the CEO
+# Optional local member lists. A city without an entry still works.
+directories:
+  Nürnberg:
+    - {url: "https://www.nik-nbg.de/netzwerk/mitglieder/", member_path: "/netzwerk/mitglieder/"}
+    - {url: "https://nuernberg.digital/de/event_hosts", pages: 31}
+closer_check: {far_km: 30}   # after a yes in the sheet: farther than this asks Raman again

@@ -1,0 +1,1 @@
+{"name":"lunch-day-planner","private":true,"type":"module","engines":{"node":"22.x"},"scripts":{"build":"node build.mjs","test":"node build.mjs && node --test test/planner.test.mjs","start":"node build.mjs && node test/local.mjs"}}

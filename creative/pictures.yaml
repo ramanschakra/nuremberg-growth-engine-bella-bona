@@ -1,0 +1,25 @@
+# The picture library. Each picture is made once and reused by all formats of its idea.
+# approved: false means it exists or is planned, but Raman has not said yes to the look yet.
+style: >-
+  Handmade cut-paper collage illustration. Layers of thick matte craft paper with visible fibres, slightly uneven scissor-cut edges and
+  small soft shadows between the layers. Flat front view, simple bold shapes, playful and dry, clearly a paper model and not a photo.
+  Only these colours: deep forest green #024930, very dark green #043020, warm near-black brown #1D0505, lime #E5FFA6, pale lime #F9FFE9,
+  pink #FEACCF, pale pink #FFF0ED. No text, no letters, no numbers, no logos, no brand marks, no people, no hands.
+  Transparent background, nothing behind or below the objects, no ground shadow.
+pictures:
+  microwave_closed:
+    size: 1536x1024
+    prompt: >-
+      One single office microwave oven, seen exactly from the front, filling most of the picture. Boxy body in pink paper with a pale pink top edge.
+      On the left a very wide door with a large empty rectangular window of near-black brown paper, completely plain inside, with no face and no reflections.
+      On the right a narrow control panel with a small blank lime display, two round dials and one big button in dark green paper. Two short feet.
+      It looks tired and overworked: a small paper dent, a slightly crooked foot, one strip of plain paper tape on a corner.
+  # The open door is not a picture: the layout cuts the door out of microwave_closed and swings it open.
+  kitchen_things:
+    size: 1536x1024
+    refs: [microwave_closed]
+    prompt: >-
+      A sheet of separate cut-out objects in exactly the same paper style and colours as the reference picture. Do not show the microwave.
+      Exactly eight objects in two rows of four, with wide empty space around every object, none touching another, each complete, each about the same size, seen from the front.
+      Top row from left to right: a lidded lunch box in green, a round lunch box in pink with a lime lid, a glass jar with soup, a stack of two lunch boxes held by a band.
+      Bottom row from left to right: a covered plate wrapped in foil, a filter coffee machine with a glass jug and a plain empty front panel, a closed reusable meal bowl with a lid in dark green and lime, an open cardboard moving box with a potted plant sticking out.

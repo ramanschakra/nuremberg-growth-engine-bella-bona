@@ -1,0 +1,152 @@
+{
+ "id": "outreachTabs1",
+ "name": "Build 2: Make the tabs (once)",
+ "active": false,
+ "nodes": [
+  {
+   "id": "start",
+   "name": "Start",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    200
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "make-tab-outreach",
+   "name": "Make tab Outreach",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    220,
+    200
+   ],
+   "parameters": {
+    "operation": "create",
+    "title": "Outreach",
+    "options": {},
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "Goes on if it exists",
+   "notesInFlow": true,
+   "onError": "continueRegularOutput",
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   }
+  },
+  {
+   "id": "make-tab-crm",
+   "name": "Make tab CRM",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    440,
+    200
+   ],
+   "parameters": {
+    "operation": "create",
+    "title": "CRM",
+    "options": {},
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "Goes on if it exists",
+   "notesInFlow": true,
+   "onError": "continueRegularOutput",
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   }
+  },
+  {
+   "id": "make-tab-calls",
+   "name": "Make tab Calls",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    660,
+    200
+   ],
+   "parameters": {
+    "operation": "create",
+    "title": "Calls",
+    "options": {},
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "Goes on if it exists",
+   "notesInFlow": true,
+   "onError": "continueRegularOutput",
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Start": {
+   "main": [
+    [
+     {
+      "node": "Make tab Outreach",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Make tab Outreach": {
+   "main": [
+    [
+     {
+      "node": "Make tab CRM",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Make tab CRM": {
+   "main": [
+    [
+     {
+      "node": "Make tab Calls",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

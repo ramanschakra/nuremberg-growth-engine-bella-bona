@@ -1,0 +1,11 @@
+requests
+beautifulsoup4
+lxml
+PyYAML
+pytest
+numpy
+pillow
+playwright
+imageio-ffmpeg
+segno
+piper-tts

@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Simulated call | Bella&Bona case study</title>
+<style>
+:root{--ink:#22301f;--soft:#5d6b58;--line:#d9dfd2;--paper:#f6f7f1;--card:#fff;--go:#2f6b3a;--stop:#a63d2a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 20px 60px}h1{font-size:26px;margin:0 0 4px}p{margin:0 0 14px}.soft{color:var(--soft)}
+.sim{display:inline-block;background:#ffe9a8;border-radius:4px;padding:1px 8px;font-weight:600;font-size:13px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:18px 0}label{font-size:13px;color:var(--soft);display:block}select,button{font:inherit;padding:9px 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer;color:#fff;border:0;font-weight:600;padding:10px 20px}#go{background:var(--go)}#end{background:var(--stop)}button:disabled{opacity:.4;cursor:default}
+#state{font-weight:600;min-height:24px}#log{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-height:220px;max-height:52vh;overflow:auto}
+.l{margin:0 0 10px;max-width:80%}.l b{display:block;font-size:12px;color:var(--soft)}.prospect{margin-left:auto;text-align:right}.tool{font-size:13px;color:var(--soft);border-left:3px solid var(--line);padding-left:10px;max-width:100%}
+table{border-collapse:collapse;width:100%;background:var(--card);margin-top:8px}td{border:1px solid var(--line);padding:7px 10px;vertical-align:top}td:first-child{width:170px;color:var(--soft)}a{color:var(--go)}
+</style><main>
+<span class="sim">SIMULATED</span><h1>Practice call in German</h1>
+<p class="soft">You play the prospect at an invented company. The AI says it is an AI. No phone number is dialled and no invitation is sent. Audio goes to OpenAI while the call runs; the recording stays on this Mac.</p>
+<div class="bar"><div><label for="who">You play</label><select id="who"></select></div><div><label for="kind">Kind of call</label><select id="kind"></select></div><div><label for="mode">Voice model</label><select id="mode"></select></div>
+<button id="go">Start call</button><button id="end" disabled>End call</button></div>
+<p><span id="scene"></span> <span id="note" class="sim" hidden></span></p><p id="state">Ready.</p><p class="soft" id="money"></p><div id="log" aria-live="polite"></div><div id="result"></div></main>
+<script>
+const $=i=>document.getElementById(i),post=(u,d)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error);return j});
+let S=null;
+async function info(){const i=await(await fetch("/info")).json();const w=$("who").value,m=$("mode").value,k=$("kind").value;
+ $("kind").replaceChildren(...i.scenarios.map(x=>new Option(x.label,x.key,false,x.key==k)));const scene=()=>{const x=i.scenarios.find(x=>x.key==$("kind").value);$("scene").textContent="Your role: "+x.role;$("note").textContent=x.note;$("note").hidden=!x.note};$("kind").onchange=scene;scene();
+ $("who").replaceChildren(...i.companies.map(c=>new Option(c.contact+", "+c.name+(c.planner?", from the planner":"")+(c.blocked?" (asked not to be called)":""),c.domain,false,c.domain==w)));[...$("who").options].forEach((o,k)=>o.disabled=i.companies[k].blocked);
+ $("mode").replaceChildren(new Option("Practice: "+i.models.practice,"practice"),new Option("Final: "+i.models.final,"final"));$("mode").value=m||"final";
+ $("money").textContent=`Build 2 spend so far: $${i.spent.toFixed(2)} of $${i.limit.toFixed(2)}. Google Sheet: ${i.sync.state}.`;return i}
+function line(who,text,order){let e=document.createElement("div");e.className="l "+who;e.dataset.o=order;if(who!="tool"){const b=document.createElement("b");b.textContent=who=="agent"?"AI assistant":"You (prospect)";e.append(b)}e.append(text);
+ const after=[...$("log").children].find(x=>+x.dataset.o>order);after?$("log").insertBefore(e,after):$("log").append(e);$("log").scrollTop=1e9}
+const state=t=>$("state").textContent=t,sleep=t=>new Promise(r=>setTimeout(r,t));
+// The browser records webm, which many players can't open, so the same sound also goes to the Mac as wav and is saved as m4a.
+async function wav(blob){const a=await new OfflineAudioContext(1,1,48000).decodeAudioData(await blob.arrayBuffer()),n=a.length,c=[...Array(a.numberOfChannels).keys()].map(i=>a.getChannelData(i)),v=new DataView(new ArrayBuffer(44+2*n)),w=(o,t)=>[...t].forEach((x,i)=>v.setUint8(o+i,x.charCodeAt(0)));
+ w(0,"RIFF");v.setUint32(4,36+2*n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,48000,true);v.setUint32(28,96000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,2*n,true);
+ for(let i=0;i<n;i++){let x=0;for(const k of c)x+=k[i];v.setInt16(44+2*i,Math.max(-1,Math.min(1,x/c.length))*32767,true)}return new Blob([v],{type:"audio/wav"})}
+const mark=(s,what,more)=>s.marks.push([Date.now(),what,more||""]);
+// Notes when the microphone and the AI's voice start and stop being audible, so the wait for each answer can be measured.
+const EAR=URL.createObjectURL(new Blob([`registerProcessor("ear",class extends AudioWorkletProcessor{constructor(){super();this.on=false;this.last=0;this.sum=0;this.n=0}
+process(i){const c=i[0][0];if(c){for(const v of c)this.sum+=v*v;this.n+=c.length;if(this.n>=512){const loud=Math.sqrt(this.sum/this.n)>.006;this.sum=this.n=0;if(loud){this.last=currentTime;if(!this.on){this.on=true;this.port.postMessage(["on",currentTime])}}}}
+if(this.on&&currentTime-this.last>.2){this.on=false;this.port.postMessage(["off",this.last])}return true}})`],{type:"text/javascript"}));
+async function listen(s,ctx,stream,who){try{if(!s.ear)s.ear=ctx.audioWorklet.addModule(EAR);await s.ear;const zero=Date.now()-ctx.currentTime*1000,n=new AudioWorkletNode(ctx,"ear",{numberOfOutputs:0});n.port.onmessage=e=>s.marks.push([Math.round(zero+e.data[1]*1000),who+" "+e.data[0],""]);ctx.createMediaStreamSource(stream).connect(n)}catch(e){console.error(e)}}
+async function start(){
+ $("go").disabled=true;$("log").replaceChildren();$("result").replaceChildren();state("Asking for the microphone...");
+ const s=S={order:{},n:0,open:new Set(),chain:Promise.resolve(),over:false,miss:0,marks:[]};
+ try{
+  s.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  const pc=s.pc=new RTCPeerConnection(),au=s.audio=new Audio();au.autoplay=true;
+  const ctx=s.ctx=new AudioContext(),mix=ctx.createMediaStreamDestination();ctx.createMediaStreamSource(s.mic).connect(mix);listen(s,ctx,s.mic,"mic");
+  s.rec=new MediaRecorder(mix.stream,{mimeType:"audio/webm;codecs=opus"});s.parts=[];s.rec.ondataavailable=e=>e.data.size&&s.parts.push(e.data);
+  pc.ontrack=e=>{if("jitterBufferTarget" in e.receiver)e.receiver.jitterBufferTarget=0;au.srcObject=e.streams[0];ctx.createMediaStreamSource(e.streams[0]).connect(mix);listen(s,ctx,e.streams[0],"ai")};
+  pc.addTrack(s.mic.getTracks()[0],s.mic);
+  const dc=s.dc=pc.createDataChannel("oai-events");dc.onmessage=e=>event(s,JSON.parse(e.data));const opened=new Promise(r=>dc.onopen=r);
+  dc.onclose=()=>finish(s);pc.onconnectionstatechange=()=>["failed","closed"].includes(pc.connectionState)&&finish(s);
+  state("Connecting...");await pc.setLocalDescription(await pc.createOffer());
+  const r=await post("/call/start",{mode:$("mode").value,domain:$("who").value,scenario:$("kind").value,sdp:pc.localDescription.sdp});s.id=r.id;
+  await pc.setRemoteDescription({type:"answer",sdp:r.sdp});opened.then(()=>dc.send(JSON.stringify({type:"response.create",response:{instructions:r.opening,tool_choice:"none"}})));s.rec.start(1000);$("end").disabled=false;
+  const t0=Date.now();s.tick=setInterval(()=>{const left=Math.max(0,r.max_seconds-(Date.now()-t0)/1000|0);state(`On the call. ${left/60|0}:${String(left%60).padStart(2,"0")} left`)},500);
+  s.alive=setInterval(()=>post("/call/event",{id:s.id,kind:"alive"}).then(x=>{s.miss=0;x.over&&finish(s)}).catch(()=>{if(++s.miss>2)finish(s)}),5000);
+ }catch(e){state("Couldn't start: "+e.message);if(s.id)await finish(s);else{s.over=true;s.mic&&s.mic.getTracks().forEach(t=>t.stop());s.pc&&s.pc.close();$("go").disabled=false;info()}}
+}
+const tell=(s,d)=>s.chain=s.chain.then(()=>post("/call/event",{id:s.id,...d})).catch(e=>{console.error(e);return{ok:false,reason:"not saved: "+e.message}});
+function place(s,id){if(!(id in s.order))s.order[id]=s.n++;return s.order[id]}
+async function event(s,e){
+ if(/speech_st|committed|response\.(created|done)|output_audio_buffer|transcription\.completed/.test(e.type))mark(s,e.type,e.type=="response.done"?(e.response.output||[]).map(o=>o.name||o.type).join(","):"");
+ if(e.item&&e.item.id)place(s,e.item.id);if(e.item_id)place(s,e.item_id);
+ if(e.type=="input_audio_buffer.committed")s.open.add(e.item_id);
+ if(e.type=="conversation.item.input_audio_transcription.completed"){if((e.transcript||"").trim()){const o=place(s,e.item_id);line("prospect",e.transcript,o);tell(s,{kind:"said",who:"prospect",text:e.transcript,order:o})}s.open.delete(e.item_id)}
+ if(e.type=="conversation.item.input_audio_transcription.failed")s.open.delete(e.item_id);
+ if(e.type=="response.output_audio_transcript.done"){const o=place(s,e.item_id);line("agent",e.transcript,o);tell(s,{kind:"said",who:"agent",text:e.transcript,order:o});s.spoke=true}
+ if(e.type=="output_audio_buffer.started")s.playing=true;
+ if(e.type=="output_audio_buffer.stopped"||e.type=="output_audio_buffer.cleared"){s.playing=false;if(s.bye)setTimeout(()=>finish(s),600)}
+ if(e.type=="error"){console.error(JSON.stringify(e.error));if(/quota|limit_exceeded/.test(e.error.type+e.error.code)){s.why="OpenAI stopped the call: "+e.error.message;return finish(s)}}
+ if(e.type=="response.done"&&e.response.status=="failed"){const x=(e.response.status_details||{}).error||{};s.why="OpenAI could not answer: "+(x.message||x.code||"unknown reason");return finish(s)}
+ if(e.type=="response.done"){
+  const r=e.response;if(r.usage)tell(s,{kind:"usage",usage:r.usage});
+  const spoke=(r.output||[]).some(o=>o.type=="message"),jobs=(r.output||[]).filter(o=>o.type=="function_call"&&o.status!="incomplete");if(!jobs.length)return;
+  for(let i=0;i<40&&s.open.size;i++)await sleep(100); // the rules need the prospect's words, so wait for the transcript
+  let bye=false,answer=!spoke; // if it already spoke, a saved or refused note needs no second answer
+  for(const j of jobs){let a={};try{a=JSON.parse(j.arguments||"{}")}catch{}const x=await tell(s,{kind:"tool",name:j.name,args:a,order:place(s,j.id)});
+   line("tool",`${j.name} ${JSON.stringify(a)}: ${x.ok?"accepted":"refused, "+x.reason}`,place(s,j.id));
+   if(s.dc.readyState=="open")s.dc.send(JSON.stringify({type:"conversation.item.create",item:{type:"function_call_output",call_id:j.call_id,output:JSON.stringify(x)}}));if(j.name=="finish_call"&&x.ok){bye=true;s.goodbye=x.goodbye}if(j.name!="note_answer")answer=true}
+  if(bye){s.bye=true;if(spoke){if(!s.playing)setTimeout(()=>finish(s),2500)}else s.dc.send(JSON.stringify({type:"response.create",response:{instructions:s.goodbye,tool_choice:"none"}}));setTimeout(()=>finish(s),15000);return}
+  if(answer&&s.dc.readyState=="open")s.dc.send(JSON.stringify({type:"response.create"}));
+ }}
+async function finish(s){
+ if(s.over)return;s.over=true;clearInterval(s.tick);clearInterval(s.alive);$("end").disabled=true;state("Saving...");
+ for(let i=0;i<20&&s.open.size;i++)await sleep(100);await s.chain;
+ await new Promise(r=>{if(s.rec.state=="inactive")r();else{s.rec.onstop=r;s.rec.stop()}});
+ s.mic.getTracks().forEach(t=>t.stop());s.pc.close();s.ctx.close();
+ try{post("/call/timing",{id:s.id,marks:s.marks}).catch(console.error);const r=await post("/call/end",{id:s.id});const b=new Blob(s.parts,{type:"audio/webm"});
+  await fetch("/call/audio?id="+s.id,{method:"POST",headers:{"Content-Type":"audio/webm"},body:b});
+  const t=document.createElement("table");for(const[k,v]of[["Kind of call",r.scenario],["Result",r.outcome],["Tasting",r.booked_slot||"none"],["Qualified",r.qualified],["Summary",r.summary],["Next step",r.follow_up+(r.due_date?" (due "+r.due_date+")":"")],["Length and cost",r.minutes+" min, $"+r.usd.toFixed(3)],["Saved in",r.recording]]){const x=t.insertRow();x.insertCell().textContent=k;x.insertCell().textContent=v}
+  const h=document.createElement("h2");h.textContent="What was recorded";$("result").replaceChildren(h,t);$("result").append(Object.assign(document.createElement("audio"),{controls:true,src:URL.createObjectURL(b)}));const wait=async()=>{for(let i=0;i<60;i++){await sleep(1500);if(/writing/.test((await(await fetch("/info")).json()).sync.state))continue;const x=await(await fetch("/call/record?id="+s.id)).json();[["Summary","summary"],["Next step","follow_up"]].forEach(([n,f])=>[...t.rows].find(y=>y.cells[0].textContent==n).cells[1].textContent=x[f]+(f=="follow_up"&&x.due_date?" (due "+x.due_date+")":""));break}};wait().catch(console.error);state(r.sheet_on_hold?"Saved on this Mac. Google Sheet updates are paused, so it will be written there later.":"Saved. The Google Sheet is being updated.");
+  if(s.why)state("The call ended early and is saved. "+s.why);
+  try{const x=await(await fetch("/call/wav?id="+s.id,{method:"POST",headers:{"Content-Type":"audio/wav"},body:await wav(b)})).json();if(!x.file)throw Error(x.error);const y=t.insertRow();y.insertCell().textContent="Recording (m4a)";y.insertCell().textContent=x.file}catch(e){const y=t.insertRow();y.insertCell().textContent="Recording (m4a)";y.insertCell().textContent="not made ("+e.message+"). The webm file is saved."}
+ }catch(e){state("Couldn't save: "+e.message)}
+ $("go").disabled=false;for(let i=0;i<30;i++){const x=await info();if(!/running|not run|writing/.test(x.sync.state))break;await sleep(2000)}}
+$("go").onclick=start;$("end").onclick=()=>S&&finish(S);info();
+</script></html>

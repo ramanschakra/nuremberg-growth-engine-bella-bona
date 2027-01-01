@@ -1,0 +1,371 @@
+{
+ "id": "leadEngineSheet1",
+ "name": "Build 1: Update the Google Sheet",
+ "nodes": [
+  {
+   "id": "form-saved-run",
+   "name": "Form: saved run",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    0,
+    300
+   ],
+   "webhookId": "update-sheet",
+   "parameters": {
+    "formTitle": "Update the Google Sheet",
+    "formDescription": "Replaces the rows in the sheet with a saved run. No searching, no cost.",
+    "path": "update-sheet",
+    "responseMode": "lastNode",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Saved run",
+       "placeholder": "20261229-103342-all",
+       "requiredField": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "check-saved-run",
+   "name": "Check the saved run",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/sheet_rows",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $('Form: saved run').first().json['Saved run']}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Stops here if it doesn't exist, before anything is cleared",
+   "notesInFlow": true,
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "executeOnce": true
+  },
+  {
+   "id": "read-your-answers",
+   "name": "Read your answers",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "operation": "read",
+    "options": {},
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Companies"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "The go_ahead column",
+   "notesInFlow": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "executeOnce": true
+  },
+  {
+   "id": "keep-your-answers",
+   "name": "Keep your answers",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/keep_answers",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({rows: $('Read your answers').all().map(i => i.json)}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "So a new list can't lose them",
+   "notesInFlow": true,
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "executeOnce": true
+  },
+  {
+   "id": "empty-the-google-sheet",
+   "name": "Empty the Google Sheet",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "operation": "clear",
+    "clear": "specificRows",
+    "startIndex": 1,
+    "rowsToDelete": 2001,
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Companies"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "The next box writes the header again",
+   "notesInFlow": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "executeOnce": true
+  },
+  {
+   "id": "get-the-rows",
+   "name": "Get the rows",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/sheet_rows",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $('Form: saved run').first().json['Saved run']}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Same list as the CSV",
+   "notesInFlow": true,
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "executeOnce": true
+  },
+  {
+   "id": "fill-the-google-sheet",
+   "name": "Fill the Google Sheet",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1320,
+    300
+   ],
+   "parameters": {
+    "operation": "append",
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {
+     "cellFormat": "RAW"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Companies"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "One row per company",
+   "notesInFlow": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "refresh-finished",
+   "name": "Refresh finished",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1540,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/sheet_done",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Closer checks may run again",
+   "notesInFlow": true,
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "executeOnce": true
+  },
+  {
+   "id": "done-sheet",
+   "name": "Done",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 1,
+   "position": [
+    1760,
+    300
+   ],
+   "webhookId": "update-sheet-done",
+   "parameters": {
+    "operation": "completion",
+    "completionTitle": "The sheet is updated",
+    "completionMessage": "={{ $('Get the rows').all().length + ' companies written' }}",
+    "options": {}
+   },
+   "executeOnce": true
+  }
+ ],
+ "connections": {
+  "Form: saved run": {
+   "main": [
+    [
+     {
+      "node": "Check the saved run",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check the saved run": {
+   "main": [
+    [
+     {
+      "node": "Read your answers",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read your answers": {
+   "main": [
+    [
+     {
+      "node": "Keep your answers",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Keep your answers": {
+   "main": [
+    [
+     {
+      "node": "Empty the Google Sheet",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Empty the Google Sheet": {
+   "main": [
+    [
+     {
+      "node": "Get the rows",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Get the rows": {
+   "main": [
+    [
+     {
+      "node": "Fill the Google Sheet",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Fill the Google Sheet": {
+   "main": [
+    [
+     {
+      "node": "Refresh finished",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Refresh finished": {
+   "main": [
+    [
+     {
+      "node": "Done",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "active": false,
+ "pinData": {}
+}

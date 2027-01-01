@@ -1,0 +1,1007 @@
+{
+ "id": "leadEngineBuild1",
+ "name": "Build 1: Lead engine",
+ "nodes": [
+  {
+   "id": "form:-choose-a-city",
+   "name": "Form: choose a city",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "formTitle": "Find companies for Bella & Bona",
+    "formDescription": "Case-study prototype. It ranks companies and never contacts anyone.",
+    "path": "lead-engine",
+    "responseMode": "lastNode",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "City",
+       "placeholder": "Nürnberg",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Companies to check",
+       "fieldType": "number",
+       "placeholder": "10 for a quick test, 2000 for a full run",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Only this company (optional)",
+       "placeholder": "Leave empty for all"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "webhookId": "lead-engine"
+  },
+  {
+   "id": "every-monday-07:00",
+   "name": "Every Monday 07:00",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    520
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "weeks",
+       "triggerAtDay": [
+        1
+       ],
+       "triggerAtHour": 7
+      }
+     ]
+    }
+   },
+   "notes": "Switched off until Raman turns it on",
+   "notesInFlow": true,
+   "disabled": true
+  },
+  {
+   "id": "usual-city",
+   "name": "Usual city",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    220,
+    520
+   ],
+   "parameters": {
+    "mode": "raw",
+    "jsonOutput": "{\"City\": \"Nürnberg\", \"Companies to check\": 2000, \"Only this company (optional)\": \"\"}",
+    "options": {}
+   },
+   "notes": "City for the weekly run",
+   "notesInFlow": true
+  },
+  {
+   "id": "start-run",
+   "name": "Start run",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/start",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({city: $json['City'], limit: $json['Companies to check'], only: $json['Only this company (optional)']}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Checks that the city exists",
+   "notesInFlow": true,
+   "onError": "continueErrorOutput"
+  },
+  {
+   "id": "city-not-found",
+   "name": "City not found",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 1,
+   "position": [
+    660,
+    520
+   ],
+   "parameters": {
+    "operation": "completion",
+    "completionTitle": "That didn't start",
+    "completionMessage": "We couldn't find that city, or the lead engine isn't running. Please check the spelling and try again.",
+    "options": {}
+   },
+   "webhookId": "lead-engine-error"
+  },
+  {
+   "id": "source:-job-ads",
+   "name": "Source: job ads",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/source_jobs",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Federal job agency",
+   "notesInFlow": true
+  },
+  {
+   "id": "source:-web-search",
+   "name": "Source: web search",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/source_web",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Tavily, then OpenAI search",
+   "notesInFlow": true
+  },
+  {
+   "id": "source:-map",
+   "name": "Source: map",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/source_map",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "OpenStreetMap",
+   "notesInFlow": true
+  },
+  {
+   "id": "source:-local-directories",
+   "name": "Source: local directories",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1320,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/source_directories",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Set per city in config.yaml",
+   "notesInFlow": true
+  },
+  {
+   "id": "merge-and-remove-doubles",
+   "name": "Merge and remove doubles",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1540,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/merge",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Remembers who found what",
+   "notesInFlow": true
+  },
+  {
+   "id": "confirm-companies",
+   "name": "Confirm companies",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1760,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/confirm",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Website, Impressum, address",
+   "notesInFlow": true
+  },
+  {
+   "id": "read-and-check-facts",
+   "name": "Read and check facts",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1980,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/collect",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "AI reads, code checks every quote",
+   "notesInFlow": true
+  },
+  {
+   "id": "find-signals-and-canteens",
+   "name": "Find signals and canteens",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2200,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/signals",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Jobs, office moves, canteens",
+   "notesInFlow": true
+  },
+  {
+   "id": "combine-and-rank",
+   "name": "Combine and rank",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2420,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/combine",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Groups A to D, then points",
+   "notesInFlow": true
+  },
+  {
+   "id": "need-a-wider-search?",
+   "name": "Need a wider search?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2640,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "c",
+       "leftValue": "={{ !!$json.next_radius }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ]
+    },
+    "options": {}
+   },
+   "notes": "Under 50 in A, B and C",
+   "notesInFlow": true
+  },
+  {
+   "id": "search-a-wider-circle",
+   "name": "Search a wider circle",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2640,
+    80
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/widen",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "15, then 25, then 40 km",
+   "notesInFlow": true
+  },
+  {
+   "id": "save-the-list",
+   "name": "Save the list",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2860,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/finish",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "A CSV on this Mac",
+   "notesInFlow": true
+  },
+  {
+   "id": "full-run?",
+   "name": "Full run?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3080,
+    80
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "c",
+       "leftValue": "={{ !!$json.full_run }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ]
+    },
+    "options": {}
+   },
+   "notes": "Small tests don't touch the sheet",
+   "notesInFlow": true
+  },
+  {
+   "id": "empty-the-google-sheet",
+   "name": "Empty the Google Sheet",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    3960,
+    80
+   ],
+   "parameters": {
+    "operation": "clear",
+    "clear": "specificRows",
+    "startIndex": 1,
+    "rowsToDelete": 2001,
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Companies"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "The next box writes the header again",
+   "notesInFlow": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "executeOnce": true
+  },
+  {
+   "id": "get-the-rows",
+   "name": "Get the rows",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    4180,
+    80
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/sheet_rows",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $('Save the list').first().json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Same list as the CSV",
+   "notesInFlow": true,
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "executeOnce": true
+  },
+  {
+   "id": "fill-the-google-sheet",
+   "name": "Fill the Google Sheet",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    4400,
+    80
+   ],
+   "parameters": {
+    "operation": "append",
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {
+     "cellFormat": "RAW"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Companies"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "One row per company",
+   "notesInFlow": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "read-your-answers",
+   "name": "Read your answers",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    3520,
+    80
+   ],
+   "parameters": {
+    "operation": "read",
+    "options": {},
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Companies"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "The go_ahead column",
+   "notesInFlow": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "executeOnce": true
+  },
+  {
+   "id": "keep-your-answers",
+   "name": "Keep your answers",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3740,
+    80
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/keep_answers",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({rows: $('Read your answers').all().map(i => i.json)}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "So a new list can't lose them",
+   "notesInFlow": true,
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "executeOnce": true
+  },
+  {
+   "id": "refresh-finished",
+   "name": "Refresh finished",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    4620,
+    80
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/sheet_done",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "Closer checks may run again",
+   "notesInFlow": true,
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "executeOnce": true
+  },
+  {
+   "id": "check-the-rows",
+   "name": "Check the rows",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3300,
+    80
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8765/sheet_rows",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run: $json.run}) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   },
+   "notes": "The sheet is only emptied once the new rows are there",
+   "notesInFlow": true
+  },
+  {
+   "id": "started-from-the-form?",
+   "name": "Started from the form?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3080,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "c",
+       "leftValue": "={{ $('Form: choose a city').isExecuted }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ]
+    },
+    "options": {}
+   },
+   "notes": "The weekly run has no page to show",
+   "notesInFlow": true
+  },
+  {
+   "id": "show-the-result",
+   "name": "Show the result",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 1,
+   "position": [
+    3300,
+    300
+   ],
+   "parameters": {
+    "operation": "completion",
+    "completionTitle": "={{ $json.listed }} companies found around {{ $json.city }} (up to {{ $json.radius }} km)",
+    "completionMessage": "={{ 'Confirmed: ' + $json.groups.A + ', likely: ' + $json.groups.B + ', possible: ' + $json.groups.C + ', with a canteen: ' + $json.groups.D + '<br><br>' + $json.top.map((c, i) => (i + 1) + '. ' + c.company + ' (' + c.group + '): ' + c.score + ' points').join('<br>') }}<br><br>Facts kept: {{ $json.facts_kept }}. Facts rejected: {{ $json.facts_rejected }}.",
+    "options": {}
+   },
+   "webhookId": "lead-engine-done"
+  }
+ ],
+ "connections": {
+  "Form: choose a city": {
+   "main": [
+    [
+     {
+      "node": "Start run",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Every Monday 07:00": {
+   "main": [
+    [
+     {
+      "node": "Usual city",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Usual city": {
+   "main": [
+    [
+     {
+      "node": "Start run",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Start run": {
+   "main": [
+    [
+     {
+      "node": "Source: job ads",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "City not found",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Source: job ads": {
+   "main": [
+    [
+     {
+      "node": "Source: web search",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Source: web search": {
+   "main": [
+    [
+     {
+      "node": "Source: map",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Source: map": {
+   "main": [
+    [
+     {
+      "node": "Source: local directories",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Source: local directories": {
+   "main": [
+    [
+     {
+      "node": "Merge and remove doubles",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Merge and remove doubles": {
+   "main": [
+    [
+     {
+      "node": "Confirm companies",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Confirm companies": {
+   "main": [
+    [
+     {
+      "node": "Read and check facts",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read and check facts": {
+   "main": [
+    [
+     {
+      "node": "Find signals and canteens",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Find signals and canteens": {
+   "main": [
+    [
+     {
+      "node": "Combine and rank",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Combine and rank": {
+   "main": [
+    [
+     {
+      "node": "Need a wider search?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Need a wider search?": {
+   "main": [
+    [
+     {
+      "node": "Search a wider circle",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Save the list",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Search a wider circle": {
+   "main": [
+    [
+     {
+      "node": "Source: job ads",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Save the list": {
+   "main": [
+    [
+     {
+      "node": "Full run?",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Started from the form?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Full run?": {
+   "main": [
+    [
+     {
+      "node": "Check the rows",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check the rows": {
+   "main": [
+    [
+     {
+      "node": "Read your answers",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read your answers": {
+   "main": [
+    [
+     {
+      "node": "Keep your answers",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Keep your answers": {
+   "main": [
+    [
+     {
+      "node": "Empty the Google Sheet",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Empty the Google Sheet": {
+   "main": [
+    [
+     {
+      "node": "Get the rows",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Get the rows": {
+   "main": [
+    [
+     {
+      "node": "Fill the Google Sheet",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Fill the Google Sheet": {
+   "main": [
+    [
+     {
+      "node": "Refresh finished",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Started from the form?": {
+   "main": [
+    [
+     {
+      "node": "Show the result",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "active": false,
+ "pinData": {}
+}

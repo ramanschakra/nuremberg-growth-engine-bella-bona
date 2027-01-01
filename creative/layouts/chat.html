@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>chat</title><link rel="stylesheet" href="base.css">
+<style>
+.list{display:flex;flex-direction:column;gap:22px;align-items:flex-start}
+.msg{max-width:92%;padding:20px 28px 22px;border-radius:30px 30px 30px 6px;background:#fff;color:var(--ink);font-size:54px;font-weight:550;line-height:1.17;letter-spacing:-.012em}
+.msg small{display:block;font-size:31px;font-weight:700;color:var(--dark);letter-spacing:0;margin-bottom:4px}
+.msg.me{align-self:flex-end;border-radius:30px 30px 6px 30px;background:var(--ac);color:var(--on)}.msg.me small{color:var(--bg)}
+.sys{align-self:center;font-size:44px;font-weight:700;padding:14px 30px;border-radius:99px;background:color-mix(in srgb,var(--ac) 9%,transparent);color:var(--ac);margin:10px 0}
+.note{font-size:28px;font-weight:650}
+</style>
+<section data-page="s1" data-size="tall"></section><section data-page="s2" data-size="tall"></section><section data-page="s3" data-size="tall"></section>
+<section data-page="image" data-size="square"></section>
+<section data-page="audio" data-size="square"></section>
+<script src="kit.js"></script><script>
+const bubble = k => k.startsWith('sys') ? `<div class="sys">${T(k)}</div>` : `<div class="msg ${AD.data.who[k] === 'office' ? 'me' : ''}"><small>${T(AD.data.who[k])}</small>${T(k)}</div>`;
+const story = n => s => {
+  top_(s);
+  el(`<div class="abs" style="left:65px;right:65px;top:290px"><div class="note" style="display:flex;justify-content:space-between;color:var(--ac);border-bottom:3px solid color-mix(in srgb,var(--ac) 25%,transparent);padding-bottom:16px;margin-bottom:26px"><span>${T('group')}</span><span>${T('invented')}</span></div><div class="list">${AD.data.frames[n].map(bubble).join('')}</div>
+   ${n === 2 ? `<div class="h" style="font-size:66px;line-height:1.04;margin-top:44px;color:var(--ac)">${T('fact_choice')}</div><div class="cta" style="background:var(--ac);color:var(--on);font-size:44px;margin-top:36px">${T('cta')}</div>` : ''}</div>`, s);
+};
+[0, 1, 2].forEach(i => page('s' + (i + 1), story(i)));
+page('image', s => {
+  el(`<div class="abs" style="left:60px;right:60px;top:52px"><div class="note" style="display:flex;justify-content:space-between;color:var(--ac)"><span>${T('group')}</span><span>${T('invented')}</span></div>
+   <div class="msg me h" style="max-width:none;font-size:${fs(T('hook'), 104, 36)}px;padding:40px 48px 50px;margin-top:26px;border-radius:54px 54px 10px 54px;font-weight:800;line-height:.98;letter-spacing:-.03em">${T('hook')}</div>
+   <div class="list" style="margin-top:24px;gap:14px;zoom:.8">${AD.data.replies.map(bubble).join('')}</div></div>`, s);
+  foot(s, 'fact_choice');
+});
+page('audio', s => {
+  top_(s); const L = AD.data.levels || [], D = AD.data.seconds, lines = AD.data.captions.filter(c => c[2].startsWith('v'));
+  const box = el(`<div class="abs" style="left:60px;right:60px;top:128px"><div class="note" style="color:var(--ac);display:flex;justify-content:space-between"><span>${T('group')}</span><span>${T('invented')}</span></div><div class="notes" style="margin-top:20px"></div></div>`, s), cap = el(`<div class="abs h" style="left:60px;right:60px;top:716px;font-size:84px;line-height:1.02;color:var(--ac)"></div>`, s);
+  const seeded = (i, j) => .25 + .75 * Math.abs(Math.sin(i * 7.3 + j * 1.9) * Math.cos(j * .77 + i));
+  const rows = lines.map((c, i) => { const e = el(`<div style="display:flex;align-items:center;gap:22px;height:74px;margin-bottom:12px;padding:0 28px;border-radius:26px;background:#fff;color:var(--dark)"><span style="font-size:28px;font-weight:700;width:172px">${T(AD.data.who[c[2]])}</span><svg width="640" height="56"></svg></div>`, $('.notes', box)); $('svg', e).innerHTML = Array.from({ length: 42 }, (_, j) => `<rect x="${j * 15.2}" width="8" rx="4" fill="var(--dark)"/>`).join(''); return e });
+  return t => {
+    const c = AD.data.captions.find(([a, b]) => t >= a && t < b); cap.textContent = c ? T(c[2]) : '';
+    rows.forEach((e, i) => { const [a, b] = lines[i], k = go(t, a, a + .25, 0, 1, 'back'); e.style.visibility = t >= a ? 'visible' : 'hidden'; e.style.transform = `translateY(${(1 - k) * 60}px)`;
+      const live = t < b, lv = L[Math.min(L.length - 1, Math.round(t * 30))] || 0; [...$('svg', e).children].forEach((r, j) => { const h = 6 + 46 * seeded(i, j) * (live ? .5 + lv * .5 : 1); r.setAttribute('height', h); r.setAttribute('y', 28 - h / 2); r.setAttribute('opacity', (t - a) / (b - a) > j / 42 ? 1 : .25) }) });
+  };
+});
+</script>

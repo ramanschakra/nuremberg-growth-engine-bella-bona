@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8"><title>words</title><link rel="stylesheet" href="base.css">
+<style>
+/* Only big type and one plate. Works for any brief, because no picture has to fit the story. */
+.plate{position:absolute;border-radius:50%;background:color-mix(in srgb,var(--ac) 13%,var(--bg));box-shadow:inset 0 0 0 calc(var(--d)*.075) color-mix(in srgb,var(--ac) 9%,var(--bg))}
+.big{color:var(--ac)}.line{font-weight:700;line-height:1.08;letter-spacing:-.022em;text-wrap:balance}
+#a4{background:#fff;color:var(--ink);padding:62px 74px 0}
+#a4 .k{display:flex;justify-content:space-between;font-size:17px}#a4 h1{color:var(--dark);margin:44px 0 26px}#a4 p{font-size:22px;line-height:1.45;max-width:620px;text-wrap:pretty}
+#a4 ol{list-style:none;margin:30px 0 28px}#a4 li{font-size:29px;font-weight:650;letter-spacing:-.015em;line-height:1.2;padding:15px 0;border-top:2px solid color-mix(in srgb,var(--dark) 30%,transparent)}
+#a4 .bar{position:absolute;left:0;right:0;bottom:0;background:var(--bg);color:var(--fg);padding:30px 74px;display:grid;grid-template-columns:1fr 128px;column-gap:34px;align-items:center;font-size:17px;line-height:1.38;font-weight:500}
+#a4 .qr{width:128px;height:128px;background:#fff;padding:7px}#a4 .qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.wd{display:inline-block}
+.inside-out{background:var(--ac);color:var(--on)}
+</style>
+<section data-page="c1" data-size="square"></section><section data-page="c2" data-size="square"></section><section data-page="c3" data-size="square"></section><section data-page="c4" data-size="square"></section>
+<section id="a4" data-page="a4" data-size="a4">
+  <div class="k"><b data-t="kicker"></b></div><h1 class="h" data-t="hook"></h1><p data-t="intro"></p>
+  <ol><li data-t="l1"></li><li data-t="l2"></li><li data-t="l3"></li></ol><p style="font-weight:750;font-size:26px" data-t="turn"></p><p style="margin-top:26px" data-t="signed"></p>
+  <div class="bar"><div><div><span data-t="fact_what"></span> <span data-t="fact_choice"></span></div><div style="margin-top:8px"><b data-t="cta"></b> · <span style="white-space:nowrap" data-t="link_text"></span></div><div style="margin-top:8px;font-size:15px"><b data-t="brand"></b> · <span data-t="ai"></span></div></div><div class="qr"></div></div>
+</section>
+<section data-page="hung" data-size="square"></section><section data-page="image" data-size="square"></section><section data-page="audio" data-size="square"></section>
+<section data-page="d1" data-size="page"></section><section data-page="d2" data-size="page"></section><section data-page="d3" data-size="page"></section><section data-page="d4" data-size="page"></section><section data-page="d5" data-size="page"></section>
+<section data-page="video" data-size="tall"></section>
+<script src="kit.js"></script><script>
+const plate = (s, x, y, d) => AD.data.picture ? el(`<img class="sprite" src="${AD.data.picture}" style="left:${x - d * .31}px;top:${y - d * .31}px;width:${d * .62}px;height:${d * .62}px;object-fit:contain">`, s) : el(`<i class="plate" style="--d:${d}px;left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px"></i>`, s);
+// the plate wanders through the pages from right to left, so the four pages belong together
+const below = (s, text, bottom) => {      // the picture takes the room between the text and the lower edge
+  const y = text.offsetTop + text.offsetHeight + 24, d = Math.min(760, bottom - y);
+  el(`<img class="sprite" src="${AD.data.picture}" style="left:60px;top:${bottom - d}px;width:960px;height:${d}px;object-fit:contain">`, s);
+};
+page('c1', s => { if (!AD.data.picture) plate(s, 1010, 900, 900); top_(s); const h = el(`<div class="abs h big" style="left:60px;right:60px;top:170px;font-size:${fit(T('hook'), AD.data.picture ? 112 : 158, 34, 960)}px;line-height:.94">${T('hook')}</div>`, s); if (AD.data.picture) below(s, h, 1040) });
+page('c2', s => { if (!AD.data.picture) plate(s, 540, 900, 900); top_(s); el(`<div class="abs line" style="left:60px;right:60px;top:200px;font-size:${Math.min(fit(T('l1'), 104, 99, 960), fit(T('l2'), 104, 99, 960))}px">${T('l1')}<div style="margin-top:84px">${T('l2')}</div></div>`, s) });
+page('c3', s => { if (!AD.data.picture) plate(s, 70, 900, 900); top_(s); el(`<div class="abs line" style="left:60px;right:60px;top:200px;font-size:${fit(T('l3'), 104, 99, 960)}px">${T('l3')}<div class="big h" style="margin-top:84px;font-size:${fit(T('turn'), 120, 99, 960)}px">${T('turn')}</div></div>`, s) });
+page('c4', s => { top_(s); el(`<div class="abs" style="left:60px;right:60px;top:180px"><div class="h big" style="font-size:112px">${T('fact_what')}</div><div style="font-size:50px;font-weight:600;line-height:1.2;margin-top:44px;text-wrap:balance">${T('fact_choice')}</div><div class="cta" style="background:var(--ac);color:var(--on);font-size:46px;margin-top:56px">${T('cta')}</div></div>`, s) });
+page('image', s => { if (!AD.data.picture) plate(s, 800, 570, 700); const h = el(`<div class="abs" style="left:60px;right:60px;top:54px"><div class="h big" style="font-size:${AD.data.picture ? fit(T('hook'), 108, 34, 960) : fit(T('hook'), 150, 34, 960)}px">${T('hook')}</div><div style="font-size:${AD.data.picture ? 42 : 60}px;font-weight:600;line-height:1.16;margin-top:${AD.data.picture ? 20 : 44}px;text-wrap:balance">${T('punch')}</div></div>`, s); if (AD.data.picture) below(s, h, 950); foot(s) });
+page('d1', s => { plate(s, 1010, 1130, 1100); top_(s); el(`<div class="abs" style="left:60px;right:60px;top:240px"><div class="h big" style="font-size:${fit(T('hook'), 150, 34, 960)}px;line-height:.95">${T('hook')}</div><div style="font-size:48px;font-weight:600;line-height:1.22;margin-top:50px;text-wrap:balance">${T('sub')}</div></div>`, s) });
+[1, 2, 3].forEach(i => page('d' + (i + 1), s => { plate(s, [540, 70, 540][i - 1], [1130, 1130, 1500][i - 1], 1100); top_(s); el(`<div class="abs" style="left:60px;right:60px;top:210px"><div class="big" style="font-size:44px;font-weight:750">${i} / 3</div><div class="h big" style="font-size:${fit(T('t' + i), 120, 26, 960)}px;margin-top:26px">${T('t' + i)}</div><div style="font-size:62px;font-weight:600;line-height:1.2;letter-spacing:-.015em;margin-top:56px;text-wrap:pretty">${T('b' + i)}</div></div>`, s) }));
+page('d5', s => { top_(s); el(`<div class="abs" style="left:60px;right:60px;top:230px"><div class="h big" style="font-size:118px">${T('fact_what')}</div><div style="font-size:52px;font-weight:600;line-height:1.2;margin-top:48px;text-wrap:balance">${T('fact_choice')}</div><div class="cta" style="background:var(--ac);color:var(--on);font-size:46px;margin-top:60px">${T('cta')}</div></div>`, s) });
+page('audio', s => {     // the plate is the loudspeaker: it moves with the voice
+  const p = plate(s, 540, 960, 900), L = AD.data.levels || [], D = AD.data.seconds, cap = el(`<div class="abs h big" style="left:60px;right:60px;top:190px"></div>`, s), bar = el(`<div class="abs" style="left:60px;right:60px;top:138px;height:8px;border-radius:9px;background:color-mix(in srgb,var(--ac) 25%,transparent)"><i style="display:block;height:8px;border-radius:9px;background:var(--ac)"></i></div>`, s); top_(s); el(`<div class="abs h" style="left:60px;right:60px;bottom:64px;font-size:52px;line-height:1.05;text-align:center">${T('hook')}</div>`, s);
+  return t => { const c = AD.data.captions.find(([a, b]) => t >= a && t < b) || AD.data.captions.at(-1); cap.textContent = T(c[2]); cap.style.fontSize = fit(T(c[2]), 124, 30, 960) + 'px'; $('i', bar).style.width = clamp(t / D) * 100 + '%'; p.style.transform = `scale(${1 + .16 * (L[Math.min(L.length - 1, Math.round(t * 30))] || 0)})` };
+});
+page('a4', s => { $('h1', s).style.fontSize = fit(T('hook'), 78, 34, 646) + 'px'; $('.qr', s).innerHTML = `<img src="${AD.data.qr}">` });
+page('hung', s => {
+  el(`<div class="abs paper grain" style="left:120px;top:70px;width:840px;height:870px;background:#fffdf6;color:var(--ink);transform:rotate(1.3deg);padding:64px 64px">
+    <div style="font-size:32px;font-weight:750;color:var(--dark)">${T('kicker')}</div><div class="h" style="font-size:${fit(T('hook'), 118, 34, 712)}px;margin-top:28px;color:var(--dark)">${T('hook')}</div>
+    <div class="line" style="font-size:50px;font-weight:650;margin-top:46px">${T('turn')}</div><div style="position:absolute;left:64px;bottom:56px;font-size:36px;font-weight:550">${T('signed')}</div></div>
+    `, s);
+  el(`<i class="abs" style="left:440px;top:44px;width:200px;height:58px;background:#f0e6c8d9;transform:rotate(-2deg);box-shadow:0 2px 4px #0003"></i>`, s);
+  el(`<div class="abs" style="left:60px;right:60px;bottom:32px;display:flex;justify-content:space-between;color:var(--ac);align-items:baseline"><b style="font-size:32px;letter-spacing:.04em">${T('brand')}</b><span class="ai">${T('ai')}</span></div>`, s);
+});
+page('video', s => {     // scenes: [from, to, key]; the moments come from briefing.timing and depend on how long each text is
+  const S = AD.data.captions, flip = AD.data.beats.flip, end = AD.data.beats.end, pic = AD.data.picture, p = pic ? el(`<div class="abs" style="left:100px;top:1000px;width:880px;height:880px;border-radius:50%;background:var(--bg)"><img src="${pic}" style="position:absolute;left:75px;top:75px;width:730px;height:730px;object-fit:contain"></div>`, s) : plate(s, 540, 1500, 1240), way = pic ? [50, 20, -20, -50, 0] : [420, 140, -140, -420, 0];          // a picture stays whole in view, also in the dark scene
+  if (pic) p.style.zIndex = 1;
+  const over = el(`<div class="abs inside-out" style="inset:0"></div>`, s), last = el(`<div class="abs" style="inset:0;background:var(--bg)"><div class="abs" style="left:65px;right:65px;top:330px"><div class="h big q" style="font-size:116px">${T('fact_what')}</div><div class="q" style="font-size:52px;font-weight:600;line-height:1.2;margin-top:44px;text-wrap:balance">${T('fact_choice')}</div><div class="q"><div class="cta" style="background:var(--ac);color:var(--on);font-size:46px;margin-top:52px">${T('cta')}</div></div></div></div>`, s);
+  const split = k => T(k).split(' ').map(w => `<span class="wd">${w}</span>`).join(' ');
+  const L = S.map(([a, b, k]) => { const e = el(`<div class="abs h" style="left:65px;right:65px;top:340px;font-size:${fit(T(k), k === 'hook' ? (AD.data.picture ? 146 : 168) : 158, k === 'hook' ? 32 : 24, 950)}px;line-height:1;color:${k === 'turn' ? 'var(--on)' : k === 'hook' ? 'var(--ac)' : 'var(--fg)'}">${split(k)}</div>`, s); return { a, b, e, w: $$('.wd', e) } });
+  const head = top_(s);
+  return t => {
+    const n = S.filter(c => c[0] <= t).length - 1, c = S[Math.max(0, n)], k = go(t, c[0], c[0] + .6, 0, 1, 'inOut');          // the plate rolls on with every line
+    p.style.transform = `translateX(${way[Math.max(0, n - 1)] * (n ? 1 - k : 1) + way[Math.max(0, n)] * (n ? k : 0)}px) scale(${1 + .03 * Math.sin(t * 1.6)})`;
+    for (const { a, b, e, w } of L) { e.style.visibility = t >= a && t < b ? 'visible' : 'hidden'; w.forEach((x, i) => { const q = a === 0 ? 1 : go(t, a + i * .07, a + i * .07 + .24, 0, 1, 'back'); x.style.transform = `translateY(${(1 - q) * 60}px)`; x.style.opacity = a === 0 ? 1 : clamp((t - a - i * .07) / .1) }) }
+    over.style.clipPath = `circle(${go(t, flip, flip + .35, 0, 2200, 'inOut')}px at 540px 1500px)`; over.style.visibility = t >= flip ? 'visible' : 'hidden';
+    last.style.clipPath = `circle(${go(t, end, end + .4, 0, 2200, 'inOut')}px at 540px 700px)`; last.style.visibility = t >= end ? 'visible' : 'hidden';
+    if (pic) p.style.opacity = t < end ? 1 : 0;
+    head.style.color = t >= flip + .2 && t < end + .2 ? 'var(--on)' : 'var(--ac)';
+    $$('.q', last).forEach((x, i) => { const q = go(t, end + .25 + i * .2, end + .6 + i * .2, 0, 1, 'back'); x.style.transform = `translateY(${(1 - q) * 50}px)`; x.style.opacity = clamp((t - end - .25 - i * .2) / .12) });
+  };
+});
+</script>

@@ -1,0 +1,138 @@
+{
+ "id": "plannerCalls1",
+ "name": "Build 4: Hand call requests to the call page",
+ "active": false,
+ "nodes": [
+  {
+   "id": "every-minute",
+   "name": "Every minute",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    100
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "start-by-hand",
+   "name": "Start by hand",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "read-inbound",
+   "name": "Read Inbound",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    240,
+    200
+   ],
+   "parameters": {
+    "operation": "read",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Inbound"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "give-to-the-call-page",
+   "name": "Give to the call page",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    480,
+    200
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8770/sheet/inbound",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({rows: $('Read Inbound').all().map(i => i.json).filter(r => r.ai_call_ok === 'yes' && r.wants_test_lunch === 'yes' && r.test_entry === 'yes').map(({name, company, email, city, ai_call_ok, wants_test_lunch, test_entry, lunch_today, lunch_days}) => ({name, company, email, city, ai_call_ok, wants_test_lunch, test_entry, lunch_today, lunch_days}))}) }}",
+    "options": {
+     "timeout": 20000
+    }
+   },
+   "notes": "Only invented companies that ticked the AI call",
+   "notesInFlow": true,
+   "executeOnce": true
+  }
+ ],
+ "connections": {
+  "Every minute": {
+   "main": [
+    [
+     {
+      "node": "Read Inbound",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Start by hand": {
+   "main": [
+    [
+     {
+      "node": "Read Inbound",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read Inbound": {
+   "main": [
+    [
+     {
+      "node": "Give to the call page",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveManualExecutions": false
+ }
+}

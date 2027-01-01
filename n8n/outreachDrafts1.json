@@ -1,0 +1,343 @@
+{
+ "id": "outreachDrafts1",
+ "name": "Build 2: Write the drafts",
+ "active": false,
+ "nodes": [
+  {
+   "id": "which-companies",
+   "name": "Which companies",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    0,
+    200
+   ],
+   "parameters": {
+    "path": "write-drafts",
+    "formTitle": "Write the outreach drafts",
+    "formDescription": "Writes and checks four messages per company. Nothing is sent. Allow about two minutes per company and keep the Mac awake.",
+    "responseMode": "lastNode",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Companies",
+       "requiredField": true,
+       "fieldType": "textarea",
+       "placeholder": "Names from the lead list, separated by commas. Or: top10. Or: approved (every company with ready_for_outreach = yes that has no drafts yet)"
+      },
+      {
+       "fieldLabel": "Write for another persona",
+       "requiredField": false,
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "As in the lead list"
+         },
+         {
+          "option": "Office manager"
+         },
+         {
+          "option": "HR lead"
+         },
+         {
+          "option": "Finance"
+         },
+         {
+          "option": "Managing director"
+         },
+         {
+          "option": "Recruiting"
+         },
+         {
+          "option": "Management assistant"
+         },
+         {
+          "option": "Workplace or facility"
+         }
+        ]
+       }
+      },
+      {
+       "fieldLabel": "Put the drafts in the sheet",
+       "requiredField": true,
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Yes, as to review"
+         },
+         {
+          "option": "No, only write and check them"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "options": {}
+   },
+   "notes": "Address: /form/write-drafts",
+   "notesInFlow": true,
+   "webhookId": "write-drafts"
+  },
+  {
+   "id": "write-and-check-the-drafts",
+   "name": "Write and check the drafts",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    260,
+    200
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8770/drafts/write",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({companies: $json['Companies'], persona: ($json['Write for another persona'] || '').startsWith('As in') ? '' : ($json['Write for another persona'] || ''), fill_sheet: ($json['Put the drafts in the sheet'] || '').startsWith('Yes')}) }}",
+    "options": {
+     "timeout": 7200000
+    }
+   },
+   "notes": "Facts, three versions, checks, marks, retries",
+   "notesInFlow": true
+  },
+  {
+   "id": "for-the-sheet?",
+   "name": "For the sheet?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    520,
+    200
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "s",
+       "leftValue": "={{ $json.in_sheet }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "read-outreach",
+   "name": "Read Outreach",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    780,
+    100
+   ],
+   "parameters": {
+    "operation": "read",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Outreach"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "decide-outreach",
+   "name": "Decide Outreach",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1020,
+    100
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8770/sheet/outreach",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({tab: 'Outreach', rows: $('Read Outreach').all().map(i => i.json)}) }}",
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "notes": "Keeps approvals and edits",
+   "notesInFlow": true,
+   "executeOnce": true
+  },
+  {
+   "id": "write-outreach",
+   "name": "Write Outreach",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1260,
+    100
+   ],
+   "parameters": {
+    "operation": "appendOrUpdate",
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [
+      "draft_id"
+     ],
+     "schema": []
+    },
+    "options": {
+     "cellFormat": "RAW"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Outreach"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "Only new or changed cells",
+   "notesInFlow": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "alwaysOutputData": true
+  },
+  {
+   "id": "result",
+   "name": "Result",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    1520,
+    200
+   ],
+   "parameters": {
+    "mode": "raw",
+    "jsonOutput": "={{ JSON.stringify($('Write and check the drafts').first().json) }}",
+    "options": {}
+   },
+   "notes": "How many passed, how many are flagged",
+   "notesInFlow": true,
+   "executeOnce": true
+  }
+ ],
+ "connections": {
+  "Which companies": {
+   "main": [
+    [
+     {
+      "node": "Write and check the drafts",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Write and check the drafts": {
+   "main": [
+    [
+     {
+      "node": "For the sheet?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "For the sheet?": {
+   "main": [
+    [
+     {
+      "node": "Read Outreach",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Result",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read Outreach": {
+   "main": [
+    [
+     {
+      "node": "Decide Outreach",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Decide Outreach": {
+   "main": [
+    [
+     {
+      "node": "Write Outreach",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Write Outreach": {
+   "main": [
+    [
+     {
+      "node": "Result",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

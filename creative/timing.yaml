@@ -1,0 +1,38 @@
+# When things happen in each moving ad, in seconds. Picture and sound read the same numbers.
+letter:
+  video:
+    seconds: 15
+    beats: {a: 1.25, b: 2.8, c: 4.4, d: 5.95, shut: 6.95, open: 7.2, letter: 7.4, leave: 10.1, end: 11.8}
+    captions: [[0, 1.2, c1], [1.25, 2.75, c2], [2.8, 4.35, c3], [4.4, 5.9, c4], [5.95, 7.15, c5], [10.35, 12.0, c6]]
+    voice:                                # start, speaker, what is said
+      - [0.1, microwave, "Hiermit kündige ich."]
+      - [1.27, microwave, "Zwölf Uhr: Lasagne."]
+      - [2.82, microwave, "Zwölf Uhr zwei: Curry."]
+      - [4.42, microwave, "Zwölf Uhr vier: Fisch."]
+      - [5.97, microwave, "Schon wieder Fisch."]
+      - [10.5, coffee, "Und wer macht jetzt Mittag?"]
+    sounds: [[0, hum, 6.95], [1.57, thud], [3.12, thud], [3.47, thud], [4.72, thud], [5.02, thud], [5.32, thud], [6.27, thud], [6.49, thud], [6.71, thud], [6.93, thud], [7.15, ding], [7.25, door], [7.45, paper], [9.8, paper]]
+  audio:                                  # one after the other: caption, speaker, what is said, pause afterwards
+    script:
+      - [c1, announcer, "Neue Nachricht von: Mikrowelle, Tee-Küche.", beep]
+      - [c2, microwave, "Hallo. Ich komme nicht mehr.", 0.3]
+      - [c3, microwave, "Zwölf Uhr: Lasagne.", 0.2]
+      - [c4, microwave, "Zwölf Uhr zwei: Curry.", 0.2]
+      - [c5, microwave, "Zwölf Uhr vier: Fisch.", 0.25]
+      - [c6, microwave, "Schon wieder Fisch.", 0.4]
+      - [c7, microwave, "Ich kündige.", ding]
+      - [fact_what, announcer, "Bella und Bona liefert Mittagessen für Teams ins Büro.", 0.15]
+      - [cta, announcer, "Gratis Test-Lansch, fürs Team anfragen.", 0.2]
+      - [c9, announcer, "Gesprochen von einer KI.", 0.3]
+chat:
+  audio:
+    script:
+      - [c0, announcer, "Gruppe Mittagessen. Fünf neue Sprachnachrichten.", beep]
+      - [v1, office, "Wer wollte noch mal ohne Zwiebeln?", 0.2]
+      - [v2, k1, "Ich!", 0.2]
+      - [v3, k2, "Ich auch. Also mit. Aber wenig.", 0.2]
+      - [v4, k3, "Zählt Schalotte als Zwiebel?", 0.2]
+      - [v5, k4, "Moment. Wir bestellen?", 0.4]
+      - [c6, announcer, "Office hat die Gruppe verlassen.", ding]
+      - [fact_choice, announcer, "Bei Bella und Bona wählt jede Person selbst aus rund fünfundzwanzig wechselnden Gerichten.", 0.1]
+      - [c9, announcer, "Gesprochen von einer KI.", 0.2]

@@ -1,0 +1,28 @@
+@font-face{font-family:Figtree;src:url(../assets/fonts/Figtree.ttf);font-weight:300 900}
+:root{--green:#024930;--deep:#043020;--ink:#1D0505;--lime:#E5FFA6;--pale:#F9FFE9;--pink:#FEACCF;--blush:#FFF0ED;--red:#8A1A12}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:Figtree,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"kern","liga"}
+section{position:relative;overflow:hidden;display:none}
+section.on{display:block}
+section[data-size="square"]{width:1080px;height:1080px}
+section[data-size="tall"]{width:1080px;height:1920px}
+section[data-size="page"]{width:1080px;height:1350px}
+section[data-size="a4"]{width:794px;height:1123px}
+.abs{position:absolute}
+.grain::after{content:"";position:absolute;inset:0;background:url(../assets/grain.png);pointer-events:none;mix-blend-mode:multiply;opacity:.5}
+.h{font-weight:800;letter-spacing:-.028em;line-height:.98;text-wrap:balance}
+.cta{display:inline-block;font-weight:750;background:var(--lime);color:var(--deep);border-radius:999px;padding:.62em 1.1em;font-size:36px;letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
+.ai{font-size:24px;font-weight:600;letter-spacing:0;line-height:1;white-space:nowrap}
+.logo{display:block;background:currentColor;-webkit-mask:url(../assets/logo.png) left center/contain no-repeat;aspect-ratio:2658/464;height:44px}
+.paper{box-shadow:0 2px 3px #0003,0 14px 26px #0004}
+.mw{position:absolute;width:1536px;height:1024px;transform-origin:0 0}
+.mw *{position:absolute}
+.sprite{position:absolute;filter:drop-shadow(0 8px 8px #0005)}
+section{background:var(--bg);color:var(--fg)}
+.foot{left:60px;right:60px;bottom:40px;display:flex;justify-content:space-between;align-items:flex-end;color:var(--ac)}
+.foot b,.top b{font-size:32px;letter-spacing:.04em}.foot .fl{font-size:27px;font-weight:550;margin-top:4px}
+.top{left:60px;right:60px;top:54px;display:flex;justify-content:space-between;align-items:center;color:var(--ac)}
+section[data-size="tall"] .top{left:65px;right:65px;top:228px}
+section[data-size="tall"] .ai{font-size:28px}
+.inv{background:var(--ac);color:var(--bg)}

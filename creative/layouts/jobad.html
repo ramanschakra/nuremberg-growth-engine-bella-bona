@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>jobad</title><link rel="stylesheet" href="base.css">
+<style>
+.kick{font-weight:750}
+ol,ul{list-style:none}li{position:relative}
+#a4{background:#fff;color:var(--ink);padding:58px 70px 0}
+#a4 h1{font-size:67px;color:var(--green);margin:12px 0 14px}#a4 h2{font-size:22px;font-weight:800;color:var(--green);margin:20px 0 6px}#a4 li{font-size:18.5px;line-height:1.38;padding-left:22px;margin-bottom:4px}#a4 li::before{content:"";position:absolute;left:0;top:.52em;width:9px;height:9px;border-radius:50%;background:var(--green)}
+.tabs{position:absolute;left:0;right:0;bottom:0;display:flex;border-top:2px dashed #1d050555}
+.tabs div{flex:1;height:190px;border-left:2px dashed #1d050555;display:flex;align-items:center;justify-content:center}.tabs div:first-child{border-left:0}
+.tabs span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:15px;line-height:1.25;font-weight:650;color:var(--ink)}
+#a4 .qr{width:118px;height:118px;background:#fff;padding:7px}#a4 .qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.pg h2{font-size:128px}.pg li{font-size:61px;font-weight:600;line-height:1.14;letter-spacing:-.018em;padding:46px 0;border-top:4px solid var(--ac);text-wrap:balance}
+</style>
+<section id="a4" data-page="a4" data-size="a4">
+  <div style="display:flex;justify-content:space-between;font-size:16px"><b data-t="kicker"></b><span data-t="where"></span></div>
+  <h1 class="h" data-t="hook"></h1><p style="font-size:20px;line-height:1.4;max-width:600px;text-wrap:pretty" data-t="intro"></p>
+  <div class="lists"></div>
+  <div style="position:absolute;left:0;right:0;bottom:190px;background:var(--lime);color:var(--green);padding:20px 70px;display:grid;grid-template-columns:1fr 118px;column-gap:26px;align-items:center"><div><div class="h" style="font-size:31px" data-t="answer"></div><p style="font-size:17.5px;line-height:1.4;margin-top:6px;font-weight:550"><span data-t="fact_what"></span> <span data-t="fact_choice"></span></p><p style="font-size:15px;margin-top:8px"><b data-t="brand"></b> · <span data-t="ai"></span></p></div><div class="qr"></div></div>
+  <div class="tabs"></div>
+</section>
+<section id="hung" data-page="hung" data-size="square"></section>
+<section id="image" data-page="image" data-size="square"></section>
+<section data-page="d1" data-size="page"></section><section data-page="d2" class="pg" data-size="page"></section><section data-page="d3" class="pg" data-size="page"></section><section data-page="d4" class="pg" data-size="page"></section><section data-page="d5" data-size="page"></section>
+<script src="kit.js"></script><script>
+const G = AD.data.groups || [];
+page('a4', s => {
+  $('h1', s).style.fontSize = fit(T('hook'), 67, 31, 654) + 'px';
+  $('.lists', s).innerHTML = G.map(([h, ks]) => `<h2>${T(h)}</h2><ul>${ks.map(k => `<li>${T(k)}</li>`).join('')}</ul>`).join('');
+  $('.tabs', s).innerHTML = Array(8).fill(`<div><span>${T('tab')}<br>${T('link_text').replace(/\.(?=[^.]+\.[^.]+$)/, '<br>.')}</span></div>`).join('');          // a long address takes two lines
+  $('.qr', s).innerHTML = `<img src="${AD.data.qr}">`;
+});
+page('hung', s => {     // the notice on a board: some strips are already gone
+  const torn = [1, 2, 5];
+  el(`<div class="abs paper grain" style="left:120px;top:64px;width:840px;height:826px;background:#fffdf6;color:var(--ink);transform:rotate(-1.6deg);padding:62px 64px">
+    <div class="kick" style="font-size:32px;color:var(--green)">${T('kicker')}</div><div class="h" style="font-size:${fit(T('hook'), 118, 31, 712)}px;margin-top:18px;color:var(--green)">${T('hook')}</div>
+    <div style="font-size:42px;font-weight:600;line-height:1.2;margin-top:36px;letter-spacing:-.012em;text-wrap:balance">${T('short')}</div>
+    <i class="abs" style="left:398px;top:20px;width:40px;height:40px;border-radius:50%;background:#8A1A12;box-shadow:0 6px 8px #0005,inset -5px -5px 8px #0004"></i></div>
+    <div class="abs" style="left:132px;top:868px;width:840px;display:flex;transform:rotate(-1.6deg)" data-art>${Array.from({ length: 8 }, (_, i) => torn.includes(i) ? '<div style="flex:1"></div>' : `<div style="flex:1;margin:0 2px;height:96px;background:#fffdf6;box-shadow:0 5px 8px #0003;transform-origin:50% 0;transform:rotate(${[0, 0, 0, 2, -3, 0, 3, -2][i]}deg);display:flex;align-items:center;justify-content:center;color:var(--ink);font-weight:750;font-size:25px">${T('strip')}</div>`).join('')}</div>`.replace(/^/, '<div>') + '</div>', s);
+  el(`<div class="abs" style="left:60px;right:60px;bottom:28px;display:flex;justify-content:space-between;color:var(--ac);align-items:baseline"><b style="font-size:32px;letter-spacing:.04em">${T('brand')}</b><span class="ai">${T('ai')}</span></div>`, s);
+});
+page('image', s => {
+  el(`<div class="abs" style="left:60px;right:60px;top:56px"><div class="kick" style="font-size:32px;color:var(--ac)">${T('kicker')}</div><div class="h" style="font-size:${fs(T('hook'), 148, 31)}px;line-height:.92;margin-top:22px;color:var(--ac)">${T('hook')}</div>
+   <ul style="margin-top:44px">${AD.data.points.map(k => `<li style="font-size:41px;font-weight:600;line-height:1.16;padding:19px 0 19px 56px;border-top:3px solid color-mix(in srgb,var(--ac) 45%,transparent);letter-spacing:-.012em;text-wrap:balance"><i class="abs" style="left:0;top:25px;width:32px;height:32px;border:4px solid var(--ac)"></i>${T(k)}</li>`).join('')}</ul></div>`, s); foot(s);
+});
+page('d1', s => { top_(s); el(`<div class="abs" style="left:60px;right:60px;top:300px"><div class="kick" style="font-size:36px;color:var(--ac)">${T('kicker')}</div><div class="h" style="font-size:${fit(T('hook'), 150, 31, 960)}px;line-height:.93;margin-top:26px;color:var(--ac)">${T('hook')}</div><div style="font-size:46px;font-weight:600;line-height:1.2;margin-top:48px;text-wrap:balance">${T('intro')}</div></div>`, s) });
+[0, 1, 2].forEach(i => page('d' + (i + 2), s => { top_(s); const [h, ks] = G[i]; el(`<div class="abs" style="left:60px;right:60px;top:210px"><h2 class="h" style="color:var(--ac)">${T(h)}</h2><ul style="margin-top:56px">${ks.map(k => `<li>${T(k)}</li>`).join('')}</ul></div>`, s) }));
+page('d5', s => { top_(s); el(`<div class="abs" style="left:60px;right:60px;top:240px"><div class="h" style="font-size:140px;line-height:.94;color:var(--ac)">${T('answer')}</div><div style="font-size:52px;font-weight:650;line-height:1.18;margin-top:52px;letter-spacing:-.015em">${T('fact_what')}</div><div style="font-size:44px;font-weight:550;line-height:1.24;margin-top:26px">${T('fact_choice')}</div><div class="cta inv" style="font-size:44px;margin-top:60px">${T('cta')}</div></div>`, s) });
+</script>

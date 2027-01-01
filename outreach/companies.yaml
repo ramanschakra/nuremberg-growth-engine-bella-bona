@@ -1,0 +1,23 @@
+# Small corrections per company, keyed by website domain. Every added fact needs a quote and a link.
+# short: how we write the name in a message. site: the place we mean. no_facts: words in a quote that rule a fact out.
+bechtle.com:
+  short: Bechtle
+  site: Nürnberg
+  no_facts: ["2019", "PLM", "Büroolympiade"]     # PLM is another Bechtle company, the ad is not from the Nuremberg office
+saab.com: {short: Saab, site: Nürnberg, no_facts: ["^Mitarbeiterevents:$", Verpflegungsgutscheine]}
+niersberger.de: {short: Niersberger, site: Erlangen, no_facts: ["^Moderne Ausstattung"]}
+noris.de: {short: noris network, site: Nürnberg, no_facts: [Rechenzentrum, Reisekosten]}
+mr-daten.de: {short: MR Datentechnik, site: Nürnberg}
+fath24.com: {short: FATH, site: Spalt, no_facts: [Firmenkleidung, "Region: Nord"]}
+sofistik.com: {short: SOFiSTiK, site: Nürnberg, no_facts: ["^Mitarbeiterevents$"]}
+tr-plast.de: {short: TR Plast, site: Neumarkt, no_facts: [Fitnessclub]}
+klingele.com: {short: Klingele, site: Hilpoltstein}
+astrum-it.de:
+  short: ASTRUM IT
+  site: Nürnberg
+  no_facts: ["^Wir wachsen"]
+rh-umwelt.de: {short: R & H Umwelt, site: Nürnberg}
+sandata.net: {short: SanData, site: Nürnberg, note: "Replaces Klingele, whose careers page mentions a canteen"}
+nuermont.de: {short: NÜRMONT, site: Nürnberg}
+nuernberg-gummi.de: {short: Nürnberg Gummi, site: Georgensgmünd}
+iso-gruppe.com: {short: ISO, site: Nürnberg}

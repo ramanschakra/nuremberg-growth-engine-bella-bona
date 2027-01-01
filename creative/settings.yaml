@@ -1,0 +1,133 @@
+# Everything about Build 3 that someone might want to change. No code edits needed.
+# What we may say about Bella&Bona is NOT here: it is read from outreach/settings.yaml, so there is one source of truth.
+spend: {limit_usd: 3.0}                   # Build 3 only, approved by Raman for live demos, counted in data/creative/spend.json
+
+providers:                                # who makes what. Another provider is one function in creative/providers.py
+  text:
+    use: openai
+    openai:                               # US dollars per million tokens, developers.openai.com/api/docs/pricing, 29 Dec 2026
+      writer: {name: gpt-6.2-sol, in: 2.0, out: 10.0, effort: medium}
+      checker: {name: gpt-6-luna, in: 0.10, out: 0.50, effort: low}
+  picture:
+    use: openai
+    openai: {name: gpt-image-2.6-flare, quality: medium, text_in: 5, image_in: 8, image_out: 30, reserve_usd: 0.10}   # about $0.04 each
+  clip: {use: none}                       # no paid video model. A scene can still use a clip file: put its path in the brief
+  voice:
+    use: piper                            # free, on this Mac
+    piper:
+      speakers:                           # CC0 recordings on a CC0 base voice, see creative/assets/LICENCES.md. id = mood in the voice file
+        microwave: {model: de_DE-thorsten_emotional-medium, id: 4, slow: 0.82, pause: 0.2, pitch: 0.90, robot: true}   # flat and dry is funnier than angry
+        coffee: {model: de_DE-thorsten_emotional-medium, id: 0, slow: 1.0, pitch: 1.32}
+        announcer: {model: de_DE-thorsten_emotional-medium, id: 0, slow: 0.86, pitch: 1.04}
+        office: {model: de_DE-thorsten_emotional-medium, id: 5, slow: 0.72, pitch: 1.12}
+        k1: {model: de_DE-thorsten_emotional-medium, id: 6, slow: 0.9, pitch: 0.94}
+        k2: {model: de_DE-thorsten_emotional-medium, id: 0, slow: 0.82, pitch: 1.3}
+        k3: {model: de_DE-thorsten_emotional-medium, id: 4, slow: 0.85, pitch: 0.86}
+        k4: {model: de_DE-thorsten_emotional-medium, id: 6, slow: 0.82, pitch: 1.24}
+
+  # python -m creative.batch --dry switches all paid kinds to "dry": placeholder text and pictures, no call to anybody
+
+auto:                                     # the automatic run, creative/batch.py
+  look_approved: true                     # chosen on 31 December on Raman's behalf, not confirmed by Raman. false: ads that need a new picture wait, everything else is made
+  voices_approved: true                   # the same for audio ads and the computer voices
+  retries: 2                              # a refused ad goes back to the writer this often, with the reason
+  numbers: ["12", "1", "12:30"]           # a joke may use these and the numbers in its brief
+  allowed_phrases: ["Aber jeden Tag?", "nächste Woche wieder einen Termin"]    # about a snack and about a bowl, no delivery promise and no launch date
+  colours: [pink, green, lime, red]       # taken in turn, so neighbours differ
+  voices: [microwave, k3, coffee, k1]     # who speaks in an audio ad, in turn
+  copies: {letters: 12, same: 0.8, words_in_a_row: 5}   # when a line counts as copied from an example or from another ad of the run
+  tone_samples: 6                         # so many short lines from the examples show the writer the tone. They must not be reused
+
+say:                                      # how the German voice has to read things
+  "Bella&Bona": Bella und Bona
+  "Test-Lunch": Test-Lansch
+  Lunch: Lansch
+  Teeküche: Tee-Küche
+  km: Kilometer
+  "(m/w/d)": m w d
+
+brand:
+  name: BELLABONA                         # plain text, as in their own ads. Not an imitation of the logo
+  logo_file: creative/assets/logo.png     # not shown at the moment. For whoever takes over with the official files
+  colours:                                # from bellabona.com
+    green: "#024930"
+    deep: "#043020"
+    ink: "#1D0505"
+    lime: "#E5FFA6"
+    pink: "#FEACCF"
+    red: "#8A1A12"                        # our ESTIMATE from screenshots of their Meta ads, not an official value
+
+address: ihr                              # how we speak to people. Their own ads say ihr/euer. "Sie" is refused by the checks
+fact_address: {"Ihr Unternehmen": "Euer Unternehmen"}   # the facts are written for e-mails with "Sie"
+fact_words:                               # one word for the offer in every ad; nothing else in a fact is changed
+  de: {"ein kostenloses Probeessen": "einen kostenlosen Test-Lunch"}
+  en: {"a free tasting": "a free test lunch"}
+cta: {de: "Gratis Test-Lunch fürs Team anfragen", en: "Request a free test lunch for your team"}
+other_ctas:                               # a brief can pick one of these with cta: ask
+  ask: {de: "Fragen? Schreibt uns", en: "Questions? Write to us"}
+ai_label: {de: "Mit KI erstellt", en: "Made with AI"}
+primary_text_end:                         # added to every post text, so each one names the city, honestly
+  de: "{what} Wir bereiten gerade den Start in {city} vor. {cta}:"
+  en: "{what} We are preparing our launch in {city}. {cta}:"
+primary_text_end_other:                   # for cities where we know of no launch: a question, no claim
+  de: "{what} Ihr sitzt in {city}? Fragt uns, ob es dort schon geht. {cta}:"
+  en: "{what} Are you in {city}? Ask us whether it is available there yet. {cta}:"
+link:                                     # where every ad leads: the lunch planner (Build 4). It stores utm_source, utm_campaign and utm_content with each sign-up
+  url: "https://lunch-planer-nuernberg.vercel.app/"
+  shown: lunch-planer-nuernberg.vercel.app
+  utm: {utm_source: "{platform}", utm_medium: paid-test, utm_campaign: "{batch}", utm_content: "{id}"}
+  for:                                    # the page opens with the right person to convince already chosen. No clear match: left out
+    finance: '(?i)\bfinanc\w*|\bfinanz\w*|\bcfo\b|\bcontroll(er|ing)\b|\baccounting\b|\bbuchhaltung\b'
+    hr: '(?i)^(hr|human resources|personal\w*|people)\b'
+    management: '(?i)\bmanaging director\b|\bgeschäftsf\w*|\bceo\b|\bexecutive management\b'
+  other_cities: {url: "https://bellabona.com/", shown: bellabona.com}          # the planner names Nuremberg, so ads for a city without launch: true do not lead there
+
+cities:                                   # changing the city needs no code
+  Nürnberg: {en: Nuremberg, launch: true, joke_food: "Drei im Weggla", joke_food_en: "three sausages in a bun"}
+  Hamburg: {en: Hamburg, joke_food: "Fischbrötchen", joke_food_en: "fish sandwich"}
+
+formats:                                  # sizes and limits we hold ourselves to, inside what Meta and LinkedIn accept
+  image: {size: [1080, 1080], platform: "Meta, LinkedIn", max_mb: 5}
+  carousel: {size: [1080, 1080], pages: [4, 4], platform: "Meta, LinkedIn", max_mb: 5}
+  video: {size: [1080, 1920], seconds: [10, 15.05], fps: 30, platform: "Meta, LinkedIn", max_mb: 30}
+  document: {size: [1080, 1350], pages: [4, 6], platform: LinkedIn, max_mb: 20}
+  notice: {size: [1080, 1080], platform: "Print, Meta, LinkedIn", max_mb: 5}
+  chat: {size: [1080, 1920], pages: [3, 3], platform: Meta, max_mb: 5}
+  audio: {size: [1080, 1080], seconds: [12, 22], fps: 30, platform: "Meta, LinkedIn, Audio", max_mb: 30}
+
+checks:
+  min_text_px: {square: 24, tall: 28, page: 24, a4: 15}   # measured in the finished page
+  contrast: {normal: 4.5, large: 3.0, large_from_px: 40}  # WCAG
+  tall_safe: {top: 220, bottom: 1290, side: 40}           # vertical video and stories: the apps cover the rest with buttons. Text must stay inside
+  too_similar: {hook: 0.82, picture: 6}                   # same words in two hooks (0 to 1); picture fingerprint distance (0 is identical)
+  brief_refused:                          # a brief that asks for this is stopped before anything is spent
+    "asks for a customer quote or review": '(?i)testimonial|kundenstimme|bewertung|\breviews?\b|happy (customer|client)|zufriedene[rn]? kund|(quote|zitier|zitat).{0,40}(customer|client|kund|person|manager|employee|mitarbeit)|\b(customer|client|kunde)\b.{0,30}(says|said|sagt|quote|zitat)'
+    "asks for a figure or claim we cannot prove": '(?i)\b(200|300)\s*\+?|million meals|millionen (mahlzeiten|essen)|star rating|sterne|nummer 1|number one|marktführer|market leader|award|testsieger'
+    "asks for a discount, tax or date claim": '(?i)discount|rabatt|gutschein|voucher|\btax|steuer|launch date|startdatum'
+    "asks for a real person": '(?i)\b(real|echte[rn]?) (person|people|menschen|employee|customer)|promi|celebrity'
+  joke_refused:                           # only the fixed facts may say what the company does; a joke never does
+    "says what the company does, only the fact list may": '(?i)\b(wir|bella ?& ?bona|bei uns)\b.{0,60}\b(liefer\w*|bring\w*|koch\w*|versorg\w*|isst|essen auch|servier\w*)|\b(liefer(n|t|ung|ungen)|lieferbar)\b|\bendlich\b.{0,40}\b(essen|lunch|mittag\w*)'
+    "has formatting signs or a line break in it": '[~*_#<>`|]|\n|&#?\w+;'
+  ai_refused:                             # on top of that, for every text a person did not write: the company and prices belong to the fact list alone
+    "names the company, only the fact list may": '(?i)bella ?(&|\+|und|and)? ?bona'
+    "speaks about a price, only the fact list may": '(?i)€|\b(euros?|eur|cents?)\b|\bkoste(t|n|nlos\w*)\b|\bprices?\b|\bcosts?\b|\bgratis\b|\bfree of charge\b'
+    "contains a web address, only the engine sets the link": '(?i)https?:|\bwww\.|\b[a-z0-9-]+\.(de|com|app|net|org|io|eu)\b'
+  picture_refused: '(?i)["“„«]|bella|€|\b(euro|says?|reads?|reading|written|lettering|logos?|slogans?|steht)\b'   # a picture description that asks for words in the picture
+  reading: {letters_per_second: 17, fastest: 21, start: 0.5, shortest: 1.3, end_card: 3.2}   # moving text: how long a line stays. 17 is usual for subtitles
+  person_decides:                         # the fact list says nothing about these. Such an ad may be true or not, so no program may pass it
+    "a time or shift": '(?i)\b(früh|spät|nacht|wechsel)?schicht(en|wechsel|dienst\w*|arbeit\w*|plan)?\b|\bshifts?\b|\babend(s|essen|dienst)?\b|\bevenings?\b|\bnachts?\b|\bnights?\b|\bwochenend\w*|\bweekends?\b|\b(sams|sonn|feier)tags?\b|\b(satur|sun)days?\b|\bpublic holidays?\b|\b(1[5-9]|2[0-3]|[5-9])([:.]\d\d)? ?(uhr|pm)\b'
+    "a place other than an office": '(?i)\bhome-? ?office\b|\bremote\b|\bbaustellen?\b|\bconstruction sites?\b|\blager(halle|haus)?\b|\bwarehouses?\b|\bproduktion(shalle)?\b|\bwerk(s?halle|statt)\b|\bfabrik(halle)?\b|\bfactory\b|\bfilialen?\b|\baußendienst\b|\bschulen?\b|\bkrankenhaus\b|\bhospital\b'
+    "a service that is not lunch": '(?i)\bfrühstück\w*|\bbreakfast\b|\bdinner\b|\bsnacks?\b|\bobstk[oö]rbe?\b|\bgetränke?\b|\bcatering\b|\b(firmen|weihnachts)feier\w*|\bsommerfest\w*|\bevents?\b|\bpart(y|ys|ies)\b'
+    "a diet or allergy": '(?i)\bvegan\w*|\bvegetari\w*|\bhalal\b|\bkoscher\b|\bkosher\b|\bgluten\w*|\blaktose\w*|\ballerg\w*|\bunverträglich\w*'
+  skip_never: ["guesses a gender"]        # Build 2 rules that make no sense in an ad, because ads address nobody by name
+
+service:
+  shows: [nuernberg-01, form, nuernberg-30, nuernberg-30-dry]             # batches the gallery address may show. Single briefs from the n8n form go to "form"
+
+learning:
+  min_leads: 5                            # fewer qualified leads than this: compare by cost per sign-up instead
+  min_signups: 10                         # fewer sign-ups than this: say the data is too thin, no ranking
+  versions: 3                             # new versions for each of the two best ideas
+  other_personas: 2                       # winners tried on another persona
+  new_ideas: 2
+  control: "Bella&Bona's own long-running daily lunch video (their ad, not made or copied by us)"

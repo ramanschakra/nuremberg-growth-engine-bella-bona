@@ -1,0 +1,32 @@
+data,id,idea,persona,format,spend_eur,clicks,signups,qualified_leads
+SIMULATED,01-nuernberg-unsere-mikrowelle-hat-notice,unsere-mikrowelle-hat,Office manager,notice,60,31,9,3
+SIMULATED,02-nuernberg-unsere-mikrowelle-hat-video,unsere-mikrowelle-hat,Office manager,video,60,34,5,3
+SIMULATED,03-nuernberg-unsere-mikrowelle-hat-audio,unsere-mikrowelle-hat,Office manager,audio,60,36,4,3
+SIMULATED,04-nuernberg-wer-wollte-noch-chat,wer-wollte-noch,Office manager,chat,60,37,3,3
+SIMULATED,05-nuernberg-wer-wollte-noch-image,wer-wollte-noch,Office manager,image,60,35,3,0
+SIMULATED,06-nuernberg-wer-wollte-noch-audio,wer-wollte-noch,Office manager,audio,60,35,4,1
+SIMULATED,07-nuernberg-dienstags-sind-alle-video,dienstags-sind-alle,HR lead,video,60,32,6,3
+SIMULATED,08-nuernberg-dienstags-sind-alle-image,dienstags-sind-alle,HR lead,image,60,38,9,4
+SIMULATED,09-nuernberg-dienstags-sind-alle-carousel,dienstags-sind-alle,HR lead,carousel,60,34,3,3
+SIMULATED,10-nuernberg-wir-suchen-mittagessen-notice,wir-suchen-mittagessen,HR lead,notice,60,24,1,0
+SIMULATED,11-nuernberg-wir-suchen-mittagessen-image,wir-suchen-mittagessen,HR lead,image,60,22,1,0
+SIMULATED,12-nuernberg-wir-suchen-mittagessen-document,wir-suchen-mittagessen,HR lead,document,60,26,2,0
+SIMULATED,13-nuernberg-neues-buero-neue-image,neues-buero-neue,Workplace manager,image,60,20,2,0
+SIMULATED,14-nuernberg-neues-buero-neue-carousel,neues-buero-neue,Workplace manager,carousel,60,19,1,1
+SIMULATED,15-nuernberg-neues-buero-neue-document,neues-buero-neue,Workplace manager,document,60,14,0,0
+SIMULATED,16-nuernberg-diese-schale-hat-video,diese-schale-hat,Workplace manager,video,60,26,3,1
+SIMULATED,17-nuernberg-diese-schale-hat-image,diese-schale-hat,Workplace manager,image,60,35,4,4
+SIMULATED,18-nuernberg-diese-schale-hat-carousel,diese-schale-hat,Workplace manager,carousel,60,27,1,1
+SIMULATED,19-nuernberg-wie-viel-gebt-image,wie-viel-gebt,Finance,image,60,21,2,2
+SIMULATED,20-nuernberg-wie-viel-gebt-carousel,wie-viel-gebt,Finance,carousel,60,22,4,2
+SIMULATED,21-nuernberg-wie-viel-gebt-document,wie-viel-gebt,Finance,document,60,25,4,1
+SIMULATED,22-nuernberg-unser-angebot-ohne-image,unser-angebot-ohne,Procurement,image,60,51,14,9
+SIMULATED,23-nuernberg-unser-angebot-ohne-carousel,unser-angebot-ohne,Procurement,carousel,60,35,8,5
+SIMULATED,24-nuernberg-unser-angebot-ohne-document,unser-angebot-ohne,Procurement,document,60,39,9,4
+SIMULATED,25-nuernberg-der-naechste-baecker-image,der-naechste-baecker,Managing director,image,60,32,6,3
+SIMULATED,26-nuernberg-der-naechste-baecker-carousel,der-naechste-baecker,Managing director,carousel,60,32,5,3
+SIMULATED,27-nuernberg-der-naechste-baecker-audio,der-naechste-baecker,Managing director,audio,60,36,6,1
+SIMULATED,28-nuernberg-nichts-gegen-jokefood-image,nichts-gegen-jokefood,Managing director,image,60,32,2,2
+SIMULATED,29-nuernberg-nichts-gegen-jokefood-carousel,nichts-gegen-jokefood,Managing director,carousel,60,35,5,1
+SIMULATED,30-nuernberg-nichts-gegen-jokefood-notice,nichts-gegen-jokefood,Managing director,notice,60,38,8,2
+SIMULATED,control,control,all,video,180,70,6,3

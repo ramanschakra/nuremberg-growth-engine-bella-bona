@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>datasheet</title><link rel="stylesheet" href="base.css">
+<style>
+.x{position:relative;display:inline-block;color:var(--fg);font-weight:450}.x svg{position:absolute;left:-1.5%;top:0;width:103%;height:100%;overflow:visible}
+.x path{fill:none;stroke:color-mix(in srgb,var(--ac) 60%,var(--ink));stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.line{border-top:3px solid var(--ac);padding:26px 0 30px}
+.d{left:60px;right:60px}
+.stamp{color:var(--ac)}
+</style>
+<section data-page="image" data-size="square"></section>
+<section data-page="c1" data-size="square"></section><section data-page="c2" data-size="square"></section><section data-page="c3" data-size="square"></section><section data-page="c4" data-size="square"></section>
+<section data-page="d1" data-size="page"></section><section data-page="d2" data-size="page"></section><section data-page="d3" data-size="page"></section><section data-page="d4" data-size="page"></section><section data-page="d5" data-size="page"></section>
+<script src="kit.js"></script><script>
+let seed = 3; const w = () => (seed = seed * 16807 % 2147483647) / 2147483647 * 14 - 7;   // a hand-drawn line, the same every time
+const X = k => `<span class="x">${T(k)}<svg data-strike viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 ${54 + w()}C30 ${50 + w()} 60 ${58 + w()} 100 ${50 + w()}"/></svg></span>`;
+const pair = (slogan, fact, a, b) => `<div class="line"><div style="font-size:${a}px;line-height:1.2">${X(slogan)}</div><div style="font-size:${b}px;font-weight:700;line-height:1.14;letter-spacing:-.018em;margin-top:10px;text-wrap:balance">${T(fact)}</div></div>`;
+const H = px => `<div class="h" style="font-size:${px}px;white-space:pre-line;color:var(--ac)">${T('hook').replace(', ', ',\n')}</div>`;
+page('image', s => { el(`<div class="abs d" style="top:56px">${H(fs(T('hook'), 104, 34))}<div style="margin-top:42px">${pair('s1', 'fact_what', 38, 46)}${pair('s2', 'fact_choice', 38, 46)}${pair('s3', 'fact_price', 38, 46)}</div></div>`, s); foot(s, null) });
+const one = (sl, f) => s => { top_(s); el(`<div class="abs d" style="top:210px"><div style="font-size:60px;line-height:1.1">${X(sl)}</div><div class="h" style="font-size:108px;line-height:1.02;margin-top:64px">${T(f)}</div></div>`, s) };
+page('c1', s => { top_(s); el(`<div class="abs d" style="top:200px">${H(fit(T('hook'), 136, 33, 960))}<div style="font-size:60px;margin-top:80px;line-height:1.25">${X('s6')}<br>${X('s7')}</div></div>`, s) });
+page('c2', one('s2', 'fact_choice')); page('c3', one('s3', 'fact_price'));
+page('c4', s => { top_(s); el(`<div class="abs d" style="top:180px"><div style="font-size:66px">${X('s5')}</div><div class="h" style="font-size:104px;line-height:1.02;margin-top:50px">${T('fact_tasting')}</div><div class="cta" style="background:var(--ac);color:var(--bg);font-size:44px;margin-top:66px">${T('cta')}</div><div style="font-size:38px;font-weight:550;margin-top:50px">${T('fact_what')}</div></div>`, s) });
+page('d1', s => { top_(s); el(`<div class="abs d" style="top:250px">${H(fit(T('hook'), 136, 33, 960))}<div style="font-size:48px;font-weight:550;line-height:1.24;margin-top:56px;text-wrap:balance">${T('sub')}</div><div style="font-size:56px;margin-top:110px;line-height:1.35">${X('s6')}<br>${X('s7')}<br>${X('s8')}</div></div>`, s) });
+const two = (t, a, b) => s => { top_(s); el(`<div class="abs d" style="top:190px"><div class="h stamp" style="font-size:104px;margin-bottom:60px">${T(t)}</div>${pair(...a, 50, 82)}<div style="height:40px"></div>${pair(...b, 50, 82)}</div>`, s) };
+page('d2', two('t1', ['s1', 'fact_what'], ['s2', 'fact_choice'])); page('d3', two('t2', ['s3', 'fact_price'], ['s4', 'fact_subsidy'])); page('d4', two('t3', ['s9', 'fact_fresh'], ['s10', 'fact_reusable']));
+page('d5', s => { top_(s); el(`<div class="abs d" style="top:190px"><div class="h stamp" style="font-size:96px">${T('t4')}</div><div class="line" style="margin-top:56px;font-size:66px;font-weight:700;line-height:1.16;letter-spacing:-.018em">${T('fact_launch') || T('soon')}</div>${pair('s5', 'fact_tasting', 50, 66)}<div class="cta" style="background:var(--ac);color:var(--bg);font-size:44px;margin-top:40px">${T('cta')}</div></div>`, s) });
+</script>

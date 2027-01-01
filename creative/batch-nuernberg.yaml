@@ -1,0 +1,38 @@
+# INPUT of the automatic run: 30 briefs. A brief holds a buyer, an angle, a hook, a format and a city, and nothing else.
+# Anything more (ad text, a picture description, timing) is refused by creative/batch.py. All of that is made by the engine.
+# {joke_food} is filled in from creative/settings.yaml, so the joke follows the city.
+# Free rehearsal:  python -m creative.batch --dry        Real run:  python -m creative.batch
+batch: nuernberg-30
+title: "30 ads from 30 briefs, all made by the engine"
+story: "No ad was edited by hand. It was not one clean run. After a few trial ads and a fault that was fixed on the way, the first pass gave 27 passed, 2 for a person to decide and 1 stopped. Then the engine's rules were changed, 4 ads were remade and 3 videos redrawn. The numbers below are the final ones."
+briefs:
+  - {buyer: Office manager, format: notice, city: Nürnberg, hook: "Unsere Mikrowelle hat gekündigt.", angle: "The office microwave hands in its notice, because between 12 and 1 it does all the work."}
+  - {buyer: Office manager, format: video, city: Nürnberg, hook: "Unsere Mikrowelle hat gekündigt.", angle: "The office microwave hands in its notice, because between 12 and 1 it does all the work."}
+  - {buyer: Office manager, format: audio, city: Nürnberg, hook: "Unsere Mikrowelle hat gekündigt.", angle: "The office microwave hands in its notice, because between 12 and 1 it does all the work."}
+  - {buyer: Office manager, format: chat, city: Nürnberg, hook: "Wer wollte noch mal ohne Zwiebeln?", angle: "A group order for lunch gets out of hand after one harmless question."}
+  - {buyer: Office manager, format: image, city: Nürnberg, hook: "Wer wollte noch mal ohne Zwiebeln?", angle: "A group order for lunch gets out of hand after one harmless question."}
+  - {buyer: Office manager, format: audio, city: Nürnberg, hook: "Wer wollte noch mal ohne Zwiebeln?", angle: "A group order for lunch gets out of hand after one harmless question."}
+  - {buyer: HR lead, format: video, city: Nürnberg, hook: "Dienstags sind alle da. Außer zwischen 12 und 1.", angle: "On the one day everybody is in the office, everybody disappears at noon."}
+  - {buyer: HR lead, format: image, city: Nürnberg, hook: "Dienstags sind alle da. Außer zwischen 12 und 1.", angle: "On the one day everybody is in the office, everybody disappears at noon."}
+  - {buyer: HR lead, format: carousel, city: Nürnberg, hook: "Dienstags sind alle da. Außer zwischen 12 und 1.", angle: "On the one day everybody is in the office, everybody disappears at noon."}
+  - {buyer: HR lead, format: notice, city: Nürnberg, hook: "Wir suchen: Mittagessen (m/w/d)", angle: "HR writes a job advert, but the open position is lunch."}
+  - {buyer: HR lead, format: image, city: Nürnberg, hook: "Wir suchen: Mittagessen (m/w/d)", angle: "HR writes a job advert, but the open position is lunch."}
+  - {buyer: HR lead, format: document, city: Nürnberg, hook: "Wir suchen: Mittagessen (m/w/d)", angle: "HR writes a job advert, but the open position is lunch."}
+  - {buyer: Workplace manager, format: image, city: Nürnberg, hook: "Neues Büro. Neue Küche. Und mittags?", angle: "The move to the new office was planned for months. Nobody planned lunch."}
+  - {buyer: Workplace manager, format: carousel, city: Nürnberg, hook: "Neues Büro. Neue Küche. Und mittags?", angle: "The move to the new office was planned for months. Nobody planned lunch."}
+  - {buyer: Workplace manager, format: document, city: Nürnberg, hook: "Neues Büro. Neue Küche. Und mittags?", angle: "The move to the new office was planned for months. Nobody planned lunch."}
+  - {buyer: Workplace manager, format: video, city: Nürnberg, hook: "Diese Schale hat nächste Woche wieder einen Termin.", angle: "A reusable bowl has a fuller calendar than most people in the office."}
+  - {buyer: Workplace manager, format: image, city: Nürnberg, hook: "Diese Schale hat nächste Woche wieder einen Termin.", angle: "A reusable bowl has a fuller calendar than most people in the office."}
+  - {buyer: Workplace manager, format: carousel, city: Nürnberg, hook: "Diese Schale hat nächste Woche wieder einen Termin.", angle: "A reusable bowl has a fuller calendar than most people in the office."}
+  - {buyer: Finance, format: image, city: Nürnberg, hook: "Wie viel gebt ihr dazu? Das entscheidet ihr.", angle: "The company alone decides what it adds to the price of lunch, and zero is allowed too."}
+  - {buyer: Finance, format: carousel, city: Nürnberg, hook: "Wie viel gebt ihr dazu? Das entscheidet ihr.", angle: "The company alone decides what it adds to the price of lunch, and zero is allowed too."}
+  - {buyer: Finance, format: document, city: Nürnberg, hook: "Wie viel gebt ihr dazu? Das entscheidet ihr.", angle: "The company alone decides what it adds to the price of lunch, and zero is allowed too."}
+  - {buyer: Procurement, format: image, city: Nürnberg, hook: "Unser Angebot, ohne Werbedeutsch.", angle: "An offer that crosses out its own advertising slogans."}
+  - {buyer: Procurement, format: carousel, city: Nürnberg, hook: "Unser Angebot, ohne Werbedeutsch.", angle: "An offer that crosses out its own advertising slogans."}
+  - {buyer: Procurement, format: document, city: Nürnberg, hook: "Unser Angebot, ohne Werbedeutsch.", angle: "An offer that crosses out its own advertising slogans."}
+  - {buyer: Managing director, format: image, city: Nürnberg, hook: "Der nächste Bäcker ist 2 km weg. Der Rückweg auch.", angle: "An office in a business park. The lunch break is spent walking to a sandwich and back."}
+  - {buyer: Managing director, format: carousel, city: Nürnberg, hook: "Der nächste Bäcker ist 2 km weg. Der Rückweg auch.", angle: "An office in a business park. The lunch break is spent walking to a sandwich and back."}
+  - {buyer: Managing director, format: audio, city: Nürnberg, hook: "Der nächste Bäcker ist 2 km weg. Der Rückweg auch.", angle: "An office in a business park. The lunch break is spent walking to a sandwich and back."}
+  - {buyer: Managing director, format: image, city: Nürnberg, hook: "Nichts gegen {joke_food}. Aber jeden Tag?", angle: "Everybody loves the local speciality, but not five times a week."}
+  - {buyer: Managing director, format: carousel, city: Nürnberg, hook: "Nichts gegen {joke_food}. Aber jeden Tag?", angle: "Everybody loves the local speciality, but not five times a week."}
+  - {buyer: Managing director, format: notice, city: Nürnberg, hook: "Nichts gegen {joke_food}. Aber jeden Tag?", angle: "Everybody loves the local speciality, but not five times a week."}

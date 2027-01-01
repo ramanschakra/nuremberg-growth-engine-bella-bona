@@ -1,0 +1,215 @@
+# The briefs. One entry per idea; `ads` is the format mix. Text under `copy` is fixed (German, English) and stays as written
+# unless a check refuses it. Anything a layout needs that is missing here is written by the AI.
+# Facts about Bella&Bona are never typed here: a layout asks for fact_what, fact_choice and so on, and gets the sentence from outreach/settings.yaml.
+batch: nuernberg-01
+title: "Style examples: texts written by hand. They do not count towards the 30"
+city: Nürnberg
+language: German
+ideas:
+  mikrowelle:
+    persona: Office manager
+    angle: The office microwave hands in its notice. Between 12 and 1 it did all the work.
+    layout: letter
+    hook: ["Unsere Mikrowelle hat gekündigt.", "Our microwave has resigned."]
+    joke_numbers: ["12", "1", "12:00", "12:02", "12:04", "12:06"]
+    allowed_phrases: ["Sie ist mit allen warm geworden."]      # "Sie" is the microwave here, not the reader
+    ads:
+      notice: {palette: red}
+      video: {palette: green}
+      audio: {palette: lime}
+    primary_text: ["Zwischen 12 und 1 hat sie alles gegeben. Wir verstehen es ja.", "Between 12 and 1 she gave everything. We do understand."]
+    copy:
+      shared:
+        title: ["Kündigung", "Resignation"]
+        resign: ["Hiermit kündige ich fristgerecht zum nächsten Fischcurry.", "I hereby give notice, effective at the next fish curry."]
+        signed: ["Eure Mikrowelle", "Your microwave"]
+        from_name: ["Mikrowelle", "Microwave"]
+        from_place: ["Teeküche, neben der Spüle", "Office kitchen, next to the sink"]
+      notice:
+        display: ["12:06", "12:06"]
+        punch: ["Verständlich. Zwischen 12 und 1 hat sie als Einzige gearbeitet.", "Understandable. Between 12 and 1 she was the only one working."]
+        date: ["Heute, kurz nach 12", "Today, shortly after 12"]
+        stain: ["Beweisstück A: Curry", "Exhibit A: curry"]
+        hello: ["Liebe Kolleginnen und Kollegen,", "Dear colleagues,"]
+        why: ["Zur Begründung reicht ein ganz normaler Dienstag:", "One perfectly normal Tuesday explains why:"]
+        l1_time: ["12:00", "12:00"]
+        l1: ["Lasagne.", "Lasagne."]
+        l2_time: ["12:02", "12:02"]
+        l2: ["Curry. Ohne Deckel.", "Curry. No lid."]
+        l3_time: ["12:04", "12:04"]
+        l3: ["Fisch.", "Fish."]
+        l4_time: ["12:06", "12:06"]
+        l4: ["Derselbe Fisch. Er war „in der Mitte noch kalt“.", "The same fish. It was \"still cold in the middle\"."]
+        alone: ["Zwischen 12 und 1 war ich hier die Einzige, die gearbeitet hat.", "Between 12 and 1 I was the only one here doing any work."]
+        wish: ["Den Drehteller lasse ich euch da. Abgewischt hat ihn sowieso nie jemand.", "I'm leaving you the turntable. Nobody ever wiped it anyway."]
+        reference: ["Fürs Arbeitszeugnis genügt mir ein Satz: „Sie ist mit allen warm geworden.“", "One sentence will do for my reference: \"She warmed to everyone.\""]
+        bye: ["Mit lauwarmen Grüßen", "Lukewarm regards"]
+        offer: ["Und wer macht jetzt Mittag?", "So who's doing lunch now?"]
+      video:
+        c1: ["Unsere Mikrowelle hat gekündigt.", "Our microwave has resigned."]
+        c2: ["12:00 Lasagne.", "12:00 Lasagne."]
+        c3: ["12:02 Curry.", "12:02 Curry."]
+        c4: ["12:04 Fisch.", "12:04 Fish."]
+        c5: ["Schon wieder Fisch.", "Fish. Again."]
+        c6: ["Und wer macht jetzt Mittag?", "So who's doing lunch now?"]
+      audio:
+        new_message: ["Neue Sprachnachricht", "New voice message"]
+        c1: ["Neue Nachricht von: Mikrowelle, Teeküche.", "New message from: microwave, office kitchen."]
+        c2: ["Hallo. Ich komme nicht mehr.", "Hello. I won't be coming back."]
+        c3: ["12:00: Lasagne.", "12:00: lasagne."]
+        c4: ["12:02: Curry.", "12:02: curry."]
+        c5: ["12:04: Fisch.", "12:04: fish."]
+        c6: ["Schon wieder Fisch.", "Fish. Again."]
+        c7: ["Ich kündige.", "I quit."]
+        c9: ["Gesprochen von einer KI.", "Spoken by an AI."]
+
+  zwiebeln:
+    persona: Office manager
+    angle: The team orders lunch in a group chat, and one harmless question gets out of hand.
+    layout: chat
+    hook: ["Wer wollte noch mal ohne Zwiebeln?", "Who wanted it without onions again?"]
+    ads: {chat: {palette: pink}, image: {palette: pink}, audio: {palette: pink}}
+    primary_text: ["Es fing mit einer einfachen Frage an.", "It started with a simple question."]
+    copy:
+      shared:
+        group: ["Gruppe: Mittagessen", "Group: Lunch"]
+        invented: ["Erfundener Chat", "Invented chat"]
+        office: ["Office", "Office"]
+        k1: ["Kollege 1", "Colleague 1"]
+        k2: ["Kollegin 2", "Colleague 2"]
+        k3: ["Kollege 3", "Colleague 3"]
+        k4: ["Kollegin 4", "Colleague 4"]
+        m1: ["Wer wollte noch mal ohne Zwiebeln?", "Who wanted it without onions again?"]
+        m2: ["Ich.", "Me."]
+        m3: ["Ich auch. Also mit. Aber wenig.", "Me too. I mean with. But only a few."]
+        m4: ["Moment, wir bestellen?", "Wait, we're ordering?"]
+        m5: ["Zählt Schalotte als Zwiebel?", "Does a shallot count as an onion?"]
+        m6: ["Ich nehme einfach das von Kollege 3.", "I'll just have what colleague 3 is having."]
+        m7: ["Ich hab noch gar nichts.", "I haven't picked anything yet."]
+        m8: ["Letzte Runde. Bitte.", "Last call. Please."]
+        m9: ["Komme gerade aus dem Meeting. Was gibt es?", "Just out of a meeting. What are we having?"]
+        m10: ["Zurück zur Schalotte.", "Back to the shallot."]
+        m11: ["👍", "👍"]
+        sys1: ["Office hat die Gruppe verlassen.", "Office has left the group."]
+      audio:
+        c0: ["Gruppe Mittagessen. Fünf neue Sprachnachrichten.", "Group lunch. Five new voice messages."]
+        v1: ["Wer wollte noch mal ohne Zwiebeln?", "Who wanted it without onions again?"]
+        v2: ["Ich.", "Me."]
+        v3: ["Ich auch. Also mit. Aber wenig.", "Me too. I mean with. But only a few."]
+        v4: ["Zählt Schalotte als Zwiebel?", "Does a shallot count as an onion?"]
+        v5: ["Moment. Wir bestellen?", "Wait. We're ordering?"]
+        c6: ["Office hat die Gruppe verlassen.", "Office has left the group."]
+        c9: ["Gesprochen von einer KI.", "Spoken by an AI."]
+    joke_numbers: ["1", "2", "3", "4"]
+
+  stelle:
+    persona: HR lead
+    angle: HR writes a job advert, but the open position is lunch.
+    layout: jobad
+    hook: ["Wir suchen: Mittagessen (m/w/d)", "Wanted: lunch (m/f/d)"]
+    joke_numbers: ["12", "1", "12:30"]
+    ads: {notice: {palette: green}, image: {palette: lime}, document: {palette: green}}
+    primary_text: ["Die Stelle ist seit Jahren offen. Jeden Mittag neu.", "The position has been open for years. Every lunchtime anew."]
+    copy:
+      shared:
+        kicker: ["Stellenausschreibung", "Job advert"]
+        where: ["Einsatzort: der lange Tisch", "Place of work: the long table"]
+        intro: ["Für unser Büro suchen wir ab sofort ein Mittagessen in unbefristeter Anstellung.", "For our office we are looking for a permanent lunch, starting immediately."]
+        g1: ["Aufgaben", "Responsibilities"]
+        a1: ["Zwischen 12 und 1 da sein. Mehr verlangen wir gar nicht.", "Being there between 12 and 1. That's all we ask."]
+        a2: ["Die Frage „Und, wo gehen wir hin?“ überflüssig machen.", "Making the question \"So, where are we going?\" unnecessary."]
+        a3: ["Leute an einen Tisch bringen, die sich sonst nur aus Mails kennen.", "Bringing people to one table who only know each other from emails."]
+        g2: ["Profil", "Profile"]
+        b1: ["Erfahrung mit Menschen, die „egal“ sagen und es nicht so meinen.", "Experience with people who say \"I don't mind\" and don't mean it."]
+        b2: ["Belastbar, auch dienstags.", "Resilient, even on Tuesdays."]
+        b3: ["Verträgt sich mit Zwiebeln. Und mit Leuten ohne Zwiebeln.", "Gets on with onions. And with people without onions."]
+        g3: ["Wir bieten", "We offer"]
+        c1: ["Ein hungriges Team in Festanstellung.", "A hungry team on permanent contracts."]
+        c2: ["Einen langen Tisch, an dem bisher nur Kabel liegen.", "A long table that so far only holds cables."]
+        c3: ["Eine Mikrowelle in Altersteilzeit.", "A microwave in partial retirement."]
+        answer: ["Wir hätten da jemanden.", "We might know someone."]
+      notice:
+        short: ["Zwischen 12 und 1 da sein. Mehr verlangen wir gar nicht.", "Being there between 12 and 1. That's all we ask."]
+        strip: ["12:30", "12:30"]
+        tab: ["Gratis Test-Lunch", "Free test lunch"]
+      image:
+        p1: ["Ist zwischen 12 und 1 einfach da", "Is simply there between 12 and 1"]
+        p2: ["Kommt mit „egal“ klar", "Can handle \"I don't mind\""]
+        p3: ["Belastbar, auch dienstags", "Resilient, even on Tuesdays"]
+
+  zuschuss:
+    persona: Finance
+    angle: A spreadsheet with one cell left to fill in, the company's own contribution to lunch.
+    layout: sheet
+    hook: ["Wie viel gebt ihr dazu? Das entscheidet ihr.", "How much do you chip in? You decide."]
+    joke_numbers: ["40", "8", "3,00", "3.00", "960,00", "960.00", "0,00", "0.00", "7,90", "10,40"]
+    ads: {image: {palette: green}, carousel: {palette: red}, document: {palette: lime}}
+    primary_text: ["Eine Zelle ist noch leer. Es ist eure.", "One cell is still empty. It's yours."]
+    copy:
+      shared:
+        row_you: ["Euer Zuschuss", "Your contribution"]
+      image:
+        row_price: ["Preis pro Gericht", "Price per meal"]
+        price: ["7,90 bis 10,40 €", "EUR 7.90 to 10.40"]
+        row_who: ["Entscheidung", "Decision"]
+        who: ["bei euch", "yours"]
+        formula: ["= wie ihr wollt", "= as you like"]
+      carousel:
+        zero: ["0,00 €", "EUR 0.00"]
+        zero_say: ["Geht.", "Works."]
+        zero_more: ["Dann zahlt jede Person ihr Essen selbst.", "Then everyone pays for their own meal."]
+        all: ["alles", "all of it"]
+        all_say: ["Geht auch.", "Works too."]
+        all_more: ["Dann ist das Mittagessen eine Einladung.", "Then lunch is on the company."]
+        some: ["irgendwas dazwischen", "something in between"]
+        some_say: ["Geht natürlich auch.", "Works as well, of course."]
+      document:
+        doc_title: ["Was kostet ein Zuschuss zum Mittagessen?", "What does a lunch contribution cost?"]
+        doc_sub: ["Ein Rechenblatt für eine Kaffeelänge.", "A worksheet for the length of one coffee."]
+        people: ["Personen", "People"]
+        days: ["Tage im Monat", "Days a month"]
+        each: ["Zuschuss je Essen", "Contribution per meal"]
+        month: ["Zuschuss im Monat", "Contribution per month"]
+        how_title: ["So rechnet ihr", "How to work it out"]
+        how_note: ["Zählt nur Tage, an denen wirklich Leute im Büro sind. Der Kalender lügt dabei gern.", "Only count days when people are really in the office. The calendar likes to lie about that."]
+        example: ["Beispielrechnung, Zahlen erfunden", "Example calculation, invented figures"]
+        ex_title: ["Einmal durchgerechnet", "Worked through once"]
+        ex_people: ["40", "40"]
+        ex_days: ["8", "8"]
+        ex_each: ["3,00 €", "EUR 3.00"]
+        ex_total: ["960,00 €", "EUR 960.00"]
+        ex_formula: ["= 40 × 8 × 3,00", "= 40 × 8 × 3.00"]
+        ex_note: ["Ändert eine Zahl, und ihr habt eure eigene Rechnung.", "Change one number and you have your own calculation."]
+        ask_title: ["Vorher klären", "Settle this first"]
+        q1: ["Wie viele Leute sind an einem normalen Tag wirklich da?", "How many people are really in on a normal day?"]
+        q2: ["An welchen Tagen lohnt sich ein gemeinsames Essen?", "On which days is a shared lunch worth it?"]
+        q3: ["Gilt der Zuschuss für alle, auch für Werkstudierende?", "Does the contribution apply to everyone, including working students?"]
+        q4: ["Wer darf den Betrag später ändern?", "Who may change the amount later?"]
+        own_title: ["Und jetzt ihr", "Now it's your turn"]
+
+  werbedeutsch:
+    persona: Procurement
+    angle: A plain data sheet that crosses out its own slogans.
+    layout: datasheet
+    hook: ["Unser Angebot, ohne Werbedeutsch.", "Our offer, without the marketing speak."]
+    ads: {image: {palette: pink}, carousel: {palette: lime}, document: {palette: red}}
+    primary_text: ["Wir haben alles gestrichen, was nach Broschüre klang.", "We crossed out everything that sounded like a brochure."]
+    copy:
+      shared:
+        sub: ["Ein Datenblatt. Was durchgestrichen ist, hättet ihr sowieso überlesen.", "A data sheet. You would have skipped the crossed-out parts anyway."]
+        s1: ["Genussmomente, die verbinden", "Moments of pleasure that connect"]
+        s2: ["Kulinarische Vielfalt neu gedacht", "Culinary variety, reimagined"]
+        s3: ["Attraktive Konditionen", "Attractive terms"]
+        s4: ["Maximale Flexibilität", "Maximum flexibility"]
+        s5: ["Jetzt exklusiv erleben", "Experience it exclusively now"]
+        s6: ["Mittagspause 4.0", "Lunch break 4.0"]
+        s7: ["Food trifft Workspace", "Food meets workspace"]
+        s8: ["Euer Partner auf Augenhöhe", "Your partner at eye level"]
+        s9: ["Mit Leidenschaft auf dem Weg zu euch", "On its way to you with passion"]
+        s10: ["Ganzheitliches Verpackungserlebnis", "Holistic packaging experience"]
+        t1: ["Was es ist", "What it is"]
+        t2: ["Was es kostet", "What it costs"]
+        t3: ["Wie es kommt", "How it arrives"]
+        t4: ["Was als Nächstes geht", "What's next"]
+        soon: ["Fragt uns, ob es in {city} schon losgeht.", "Ask us whether we have started in {city_en}."]
+    joke_numbers: ["4.0"]

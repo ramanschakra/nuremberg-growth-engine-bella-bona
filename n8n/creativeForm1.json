@@ -1,0 +1,464 @@
+{
+ "id": "creativeForm1",
+ "name": "Build 3: Make creatives",
+ "active": false,
+ "nodes": [
+  {
+   "id": "new-creative",
+   "name": "New creative",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    0,
+    200
+   ],
+   "parameters": {
+    "path": "creative-brief",
+    "formTitle": "New Bella&Bona creative",
+    "formDescription": "One brief, or all 30 briefs one after the other. Checks can stop an ad. Nothing is published. One brief takes about a minute, all 30 about ten.",
+    "responseMode": "lastNode",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "What to make",
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "One brief"
+         },
+         {
+          "option": "All 30 briefs"
+         }
+        ]
+       },
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Persona",
+       "placeholder": "For example Office manager, HR lead, Finance, Procurement. Anyone else works too.",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Angle",
+       "fieldType": "textarea",
+       "placeholder": "What is the situation or the joke?",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Hook in German (optional)",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Form and format",
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "words/carousel + notice + video"
+         },
+         {
+          "option": "chat/image"
+         },
+         {
+          "option": "jobad/image"
+         },
+         {
+          "option": "sheet/image"
+         },
+         {
+          "option": "datasheet/image"
+         },
+         {
+          "option": "datasheet/carousel"
+         },
+         {
+          "option": "words/image"
+         },
+         {
+          "option": "words/carousel"
+         },
+         {
+          "option": "words/notice"
+         },
+         {
+          "option": "words/video"
+         },
+         {
+          "option": "words/document"
+         }
+        ]
+       },
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "City",
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Nürnberg"
+         },
+         {
+          "option": "Hamburg"
+         }
+        ]
+       },
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Colour",
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "pink"
+         },
+         {
+          "option": "lime"
+         },
+         {
+          "option": "green"
+         },
+         {
+          "option": "red"
+         }
+        ]
+       },
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Call to action",
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Test lunch"
+         },
+         {
+          "option": "ask"
+         }
+        ]
+       },
+       "requiredField": false
+      }
+     ]
+    },
+    "options": {}
+   },
+   "notes": "Address: /form/creative-brief",
+   "notesInFlow": true,
+   "webhookId": "creative-brief"
+  },
+  {
+   "id": "make-the-ads",
+   "name": "Make the ads",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    240,
+    200
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8780/make",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Creative",
+       "value": "n8n"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json['What to make'] === 'All 30 briefs' ? {mode: 'batch'} : {mode: 'single', persona: $json['Persona'], angle: $json['Angle'], hook: $json['Hook in German (optional)'], layout: ($json['Form and format'] || '').split('/')[0], format: ($json['Form and format'] || '').split('/')[1], city: $json['City'], palette: $json['Colour'], cta: $json['Call to action'] === 'Test lunch' ? '' : $json['Call to action']}) }}",
+    "options": {
+     "timeout": 1800000
+    }
+   },
+   "notes": "Checks can stop an ad",
+   "notesInFlow": true,
+   "onError": "continueErrorOutput"
+  },
+  {
+   "id": "make-tab-creatives",
+   "name": "Make tab Creatives",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    480,
+    200
+   ],
+   "parameters": {
+    "operation": "create",
+    "title": "Creatives",
+    "options": {},
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "Goes on if it exists",
+   "notesInFlow": true,
+   "onError": "continueRegularOutput",
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   }
+  },
+  {
+   "id": "read-creatives",
+   "name": "Read Creatives",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    720,
+    200
+   ],
+   "parameters": {
+    "operation": "read",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Creatives"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "decide-creatives",
+   "name": "Decide Creatives",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    960,
+    200
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8780/sheet",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Creative",
+       "value": "n8n"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({rows: $('Read Creatives').all().map(i => i.json)}) }}",
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "notes": "Keeps decision and my_notes",
+   "notesInFlow": true,
+   "executeOnce": true
+  },
+  {
+   "id": "write-creatives",
+   "name": "Write Creatives",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    1200,
+    200
+   ],
+   "parameters": {
+    "operation": "appendOrUpdate",
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [
+      "creative_id"
+     ],
+     "schema": []
+    },
+    "options": {
+     "cellFormat": "RAW"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Creatives"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "Only new or changed cells",
+   "notesInFlow": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "only-update-the-tab",
+   "name": "Only update the tab",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    240,
+    400
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "show-the-result",
+   "name": "Show the result",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 1,
+   "position": [
+    480,
+    420
+   ],
+   "parameters": {
+    "operation": "completion",
+    "completionTitle": "={{ $('Make the ads').first().json.made === 1 ? '1 ad' : $('Make the ads').first().json.made + ' ads' }} finished",
+    "completionMessage": "=<a href=\"{{ $('Make the ads').first().json.gallery }}\" target=\"_blank\">Open the gallery</a> (on this Mac). The tab Creatives in the Google Sheet is up to date.{{ $('Make the ads').first().json.a_person_must_decide.length ? '<br><br><b>A person must decide</b><br>' + $('Make the ads').first().json.a_person_must_decide.join('<br>') : '' }}{{ $('Make the ads').first().json.stopped.length ? '<br><br><b>Stopped by the checks or not made</b><br>' + $('Make the ads').first().json.stopped.join('<br>') : '' }}",
+    "options": {}
+   },
+   "notes": "After the tab is written",
+   "notesInFlow": true,
+   "executeOnce": true,
+   "webhookId": "creative-brief-done"
+  },
+  {
+   "id": "that-did-not-work",
+   "name": "That did not work",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 1,
+   "position": [
+    480,
+    640
+   ],
+   "parameters": {
+    "operation": "completion",
+    "completionTitle": "No ad was made",
+    "completionMessage": "={{ String($json.error?.message || $json.error || 'The creative service on this Mac is not running.').replace(/^[^]*error[^:]*: *[^a-zA-Z]*(.*?)[^a-zA-Z.)]*$/, '$1') }}<br><br>Please go back and check the angle, the form and the city.",
+    "options": {}
+   },
+   "executeOnce": true,
+   "webhookId": "creative-brief-error"
+  }
+ ],
+ "connections": {
+  "New creative": {
+   "main": [
+    [
+     {
+      "node": "Make the ads",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Make the ads": {
+   "main": [
+    [
+     {
+      "node": "Make tab Creatives",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Show the result",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "That did not work",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Only update the tab": {
+   "main": [
+    [
+     {
+      "node": "Make tab Creatives",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Make tab Creatives": {
+   "main": [
+    [
+     {
+      "node": "Read Creatives",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read Creatives": {
+   "main": [
+    [
+     {
+      "node": "Decide Creatives",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Decide Creatives": {
+   "main": [
+    [
+     {
+      "node": "Write Creatives",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

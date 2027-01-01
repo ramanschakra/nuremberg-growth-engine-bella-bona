@@ -1,0 +1,10 @@
+# On purpose: a brief that must be stopped before it costs anything.
+batch: bad-brief-test
+city: Nürnberg
+language: German
+ideas:
+  zufrieden:
+    persona: HR lead
+    angle: Quote a happy customer from Nuremberg
+    layout: letter
+    ads: {notice: {palette: pink}}

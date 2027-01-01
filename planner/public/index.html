@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lunch-Planer fürs Büro</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<div class="note"><p id="note"></p><button id="lang" type="button"></button></div>
+<header><h1 id="h1"></h1><p id="lead"></p><a id="skip" href="#request"></a></header>
+<main>
+<section class="planner" aria-labelledby="ph">
+  <div class="week">
+    <div class="weekhead"><h2 id="ph"></h2><p id="example"></p></div>
+    <div id="days"></div>
+    <p class="key"><i></i><span id="key"></span></p>
+    <div class="sliders">
+      <div><label for="share" id="shareL"></label><output id="shareO" for="share"></output><input id="share" type="range"><p id="shareN"></p></div>
+      <div><label for="subsidy" id="subsidyL"></label><output id="subsidyO" for="subsidy"></output><input id="subsidy" type="range"></div>
+    </div>
+  </div>
+  <div class="result" id="result" aria-live="polite"></div>
+</section>
+<section class="ask" id="request" aria-labelledby="fh">
+  <div class="why"><h2 id="fh"></h2><p id="fp"></p></div>
+  <form id="form" novalidate></form>
+</section>
+<section class="done" id="done" hidden tabindex="-1"></section>
+</main>
+<noscript><p style="padding:2rem">Diese Seite braucht JavaScript. This page needs JavaScript.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.env
+credentials/
+data/
+output/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+.n8n-app/
+.n8n-data/

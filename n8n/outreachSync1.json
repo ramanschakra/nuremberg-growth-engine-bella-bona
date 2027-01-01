@@ -1,0 +1,524 @@
+{
+ "id": "outreachSync1",
+ "name": "Build 2: Update outreach, CRM and calls",
+ "active": false,
+ "nodes": [
+  {
+   "id": "start-by-hand",
+   "name": "Start by hand",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    200
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "after-a-call",
+   "name": "After a call",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    400
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "outreach-sync",
+    "responseMode": "lastNode",
+    "responseData": "noData",
+    "options": {
+     "allowedOrigins": "http://127.0.0.1:8770"
+    }
+   },
+   "notes": "Called by the call page on this Mac",
+   "notesInFlow": true,
+   "webhookId": "outreach-sync"
+  },
+  {
+   "id": "from-the-call-page?",
+   "name": "From the call page?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    150,
+    400
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "h",
+       "leftValue": "={{ $json.headers['x-outreach'] || '' }}",
+       "rightValue": "call-page",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      },
+      {
+       "id": "o",
+       "leftValue": "={{ $json.headers['origin'] || '' }}",
+       "rightValue": "",
+       "operator": {
+        "type": "string",
+        "operation": "empty",
+        "singleValue": true
+       }
+      }
+     ]
+    },
+    "options": {}
+   },
+   "notes": "Other websites can't start this",
+   "notesInFlow": true
+  },
+  {
+   "id": "read-outreach",
+   "name": "Read Outreach",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    300,
+    100
+   ],
+   "parameters": {
+    "operation": "read",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Outreach"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "decide-outreach",
+   "name": "Decide Outreach",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    540,
+    100
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8770/sheet/outreach",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({tab: 'Outreach', rows: $('Read Outreach').all().map(i => i.json)}) }}",
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "notes": "Keeps approvals and edits",
+   "notesInFlow": true,
+   "executeOnce": true
+  },
+  {
+   "id": "write-outreach",
+   "name": "Write Outreach",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    780,
+    100
+   ],
+   "parameters": {
+    "operation": "appendOrUpdate",
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [
+      "draft_id"
+     ],
+     "schema": []
+    },
+    "options": {
+     "cellFormat": "RAW"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Outreach"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "Only new or changed cells",
+   "notesInFlow": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "read-crm",
+   "name": "Read CRM",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    300,
+    300
+   ],
+   "parameters": {
+    "operation": "read",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "CRM"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "decide-crm",
+   "name": "Decide CRM",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    540,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8770/sheet/crm",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({tab: 'CRM', rows: $('Read CRM').all().map(i => i.json)}) }}",
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "notes": "Status, next step, due date",
+   "notesInFlow": true,
+   "executeOnce": true
+  },
+  {
+   "id": "write-crm",
+   "name": "Write CRM",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    780,
+    300
+   ],
+   "parameters": {
+    "operation": "appendOrUpdate",
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [
+      "domain"
+     ],
+     "schema": []
+    },
+    "options": {
+     "cellFormat": "RAW"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "CRM"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "Only new or changed cells",
+   "notesInFlow": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "read-calls",
+   "name": "Read Calls",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    300,
+    500
+   ],
+   "parameters": {
+    "operation": "read",
+    "options": {},
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Calls"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "decide-calls",
+   "name": "Decide Calls",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    540,
+    500
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8770/sheet/calls",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({tab: 'Calls', rows: $('Read Calls').all().map(i => i.json)}) }}",
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "notes": "One row per call, never twice",
+   "notesInFlow": true,
+   "executeOnce": true
+  },
+  {
+   "id": "write-calls",
+   "name": "Write Calls",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    780,
+    500
+   ],
+   "parameters": {
+    "operation": "appendOrUpdate",
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [
+      "call_id"
+     ],
+     "schema": []
+    },
+    "options": {
+     "cellFormat": "RAW"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Calls"
+    },
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "YOUR_GOOGLE_SHEET_ID"
+    },
+    "authentication": "serviceAccount"
+   },
+   "notes": "Only new or changed cells",
+   "notesInFlow": true,
+   "credentials": {
+    "googleApi": {
+     "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+     "name": "Google Service Account account"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  }
+ ],
+ "connections": {
+  "After a call": {
+   "main": [
+    [
+     {
+      "node": "From the call page?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Start by hand": {
+   "main": [
+    [
+     {
+      "node": "Read Outreach",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Read CRM",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Read Calls",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "From the call page?": {
+   "main": [
+    [
+     {
+      "node": "Read Outreach",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Read CRM",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Read Calls",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read Outreach": {
+   "main": [
+    [
+     {
+      "node": "Decide Outreach",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Decide Outreach": {
+   "main": [
+    [
+     {
+      "node": "Write Outreach",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read CRM": {
+   "main": [
+    [
+     {
+      "node": "Decide CRM",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Decide CRM": {
+   "main": [
+    [
+     {
+      "node": "Write CRM",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read Calls": {
+   "main": [
+    [
+     {
+      "node": "Decide Calls",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Decide Calls": {
+   "main": [
+    [
+     {
+      "node": "Write Calls",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}
